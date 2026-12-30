@@ -1,0 +1,3509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SAYC Bridge Cheat Sheet & Interactive Bidding Trainer</title>
+
+<meta name="theme-color" content="#1b4332">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SAYC Trainer">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --primary: #1b4332;
+    --primary-light: #2d6a4f;
+    --accent: #d97706;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #d1d5db;
+    --red-suit: #dc2626;
+    --black-suit: #111827;
+    --success-bg: #ecfdf5;
+    --success-border: #10b981;
+    --error-bg: #fef2f2;
+    --error-border: #ef4444;
+    --hint-bg: #fffbeb;
+    --hint-border: #f59e0b;
+    --learn-bg: #eef2ff;
+    --learn-border: #6366f1;
+    --shape-bg: #f0f9ff;
+    --shape-border: #0ea5e9;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+  }
+
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .hanko-logo {
+    height: 46px;
+    width: auto;
+    background: #fff;
+    padding: 4px 6px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    letter-spacing: 0.3px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tab-btn {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+
+  .tab-btn:hover { background: rgba(255,255,255,0.25); }
+  .tab-btn.active {
+    background: #fff;
+    color: var(--primary);
+    border-color: #fff;
+  }
+
+  main {
+    max-width: 1050px;
+    margin: 1.5rem auto;
+    padding: 0 1rem 3rem;
+  }
+
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+
+  .sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 520px) {
+    .sheet-grid { grid-template-columns: 1fr; }
+    .hanko-logo { height: 38px; }
+    header h1 { font-size: 1.1rem; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  .card h2 {
+    margin-top: 0;
+    font-size: 1.15rem;
+    color: var(--primary);
+    border-bottom: 2px solid #e5e7eb;
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.85rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    margin-bottom: 0.5rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 0.45rem 0.5rem;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: top;
+  }
+
+  th {
+    background: #f9fafb;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  ul.clean-list {
+    margin: 0.4rem 0;
+    padding-left: 1.25rem;
+    font-size: 0.93rem;
+  }
+
+  ul.clean-list li { margin-bottom: 0.35rem; }
+
+  .spade, .club { color: var(--black-suit); font-weight: bold; }
+  .heart, .diamond { color: var(--red-suit); font-weight: bold; }
+
+  .drill-controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  select, button.action-btn {
+    padding: 0.5rem 0.85rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-size: 0.95rem;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  button.action-btn:hover { background: #f3f4f6; }
+
+  button.action-btn.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    font-weight: 600;
+  }
+
+  button.action-btn.primary:hover { background: var(--primary-light); }
+
+  button.action-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .scoreboard {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    background: #f3f4f6;
+    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+  }
+
+  .drill-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 820px) {
+    .drill-layout { grid-template-columns: 1fr; }
+  }
+
+  .auction-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .auction-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .auction-table {
+    width: 100%;
+    text-align: center;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+  }
+
+  .auction-table th {
+    text-align: center;
+    background: #e2e8f0;
+    padding: 0.35rem;
+    font-size: 0.85rem;
+  }
+
+  .auction-table td {
+    text-align: center;
+    padding: 0.5rem;
+    font-weight: 700;
+    font-size: 1rem;
+    border: 1px solid #e2e8f0;
+    width: 25%;
+  }
+
+  .bid-you {
+    background: #fef3c7;
+    color: #b45309;
+    border: 2px dashed #f59e0b !important;
+  }
+
+  .auction-gloss {
+    margin-top: 0.55rem;
+    font-size: 0.85rem;
+    color: #475569;
+  }
+
+  .auction-gloss .gloss-line { padding: 0.15rem 0; }
+  .auction-gloss .gloss-line strong { color: var(--primary); }
+
+  .hand-display {
+    background: #fff;
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+  }
+
+  .hand-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 0.4rem;
+  }
+
+  .hand-header h3 { margin: 0; font-size: 1.05rem; color: var(--primary); }
+
+  .hcp-badge {
+    background: #e5e7eb;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .suit-row {
+    display: flex;
+    align-items: center;
+    font-size: 1.25rem;
+    margin-bottom: 0.45rem;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: 700;
+  }
+
+  .suit-symbol {
+    width: 2rem;
+    font-size: 1.4rem;
+    font-family: sans-serif;
+  }
+
+  .cards-text { letter-spacing: 2px; color: #111827; }
+
+  .bidding-box-title {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .bidding-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .bid-btn {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 0.48rem 0.2rem;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.1s;
+    text-align: center;
+  }
+
+  .bid-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: var(--primary);
+    transform: translateY(-1px);
+  }
+
+  .bid-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .bid-btn.pass-btn {
+    grid-column: span 5;
+    background: #15803d;
+    color: #fff;
+    border-color: #15803d;
+    padding: 0.55rem;
+  }
+
+  .bid-btn.pass-btn:hover:not(:disabled) { background: #166534; }
+
+  .bid-btn.selected-correct {
+    background: #10b981 !important;
+    color: #fff !important;
+    border-color: #059669 !important;
+    opacity: 1 !important;
+  }
+
+  .bid-btn.selected-wrong {
+    background: #ef4444 !important;
+    color: #fff !important;
+    border-color: #dc2626 !important;
+    opacity: 1 !important;
+  }
+
+  .helper-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+
+  .hint-box {
+    background: var(--hint-bg);
+    border-left: 4px solid var(--hint-border);
+    padding: 0.85rem 1rem;
+    border-radius: 6px;
+    margin-top: 0.9rem;
+    font-size: 0.94rem;
+    display: none;
+  }
+
+  .analysis-box {
+    padding: 1rem 1.15rem;
+    border-radius: 6px;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    display: none;
+  }
+
+  .analysis-box.correct {
+    background: var(--success-bg);
+    border-left: 5px solid var(--success-border);
+  }
+
+  .analysis-box.incorrect {
+    background: var(--error-bg);
+    border-left: 5px solid var(--error-border);
+  }
+
+  .analysis-box h4 { margin: 0 0 0.45rem 0; font-size: 1.05rem; }
+
+  .print-note { text-align: right; margin-bottom: 0.75rem; }
+
+  .edu-note {
+    background: var(--learn-bg);
+    border-left: 4px solid var(--learn-border);
+    padding: 0.7rem 0.9rem;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    margin-top: 0.75rem;
+    color: #3730a3;
+  }
+
+  .edu-note strong { color: #312e81; }
+
+  .hcp-worked {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 6px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.86rem;
+    margin-top: 0.6rem;
+    color: #166534;
+  }
+
+  .hcp-worked .calc-line {
+    font-family: "Courier New", Courier, monospace;
+    margin: 0.15rem 0;
+  }
+
+  .length-table td, .length-table th { padding: 0.3rem 0.45rem; font-size: 0.88rem; }
+  .length-table .pts { font-weight: 700; color: var(--accent); }
+
+  .learn-intro {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--learn-border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .learn-intro h2 { margin: 0 0 0.4rem 0; font-size: 1.1rem; color: var(--primary); }
+  .learn-intro p { margin: 0.35rem 0; font-size: 0.93rem; }
+
+  .learn-steps { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+
+  .learn-step {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 6px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #3730a3;
+  }
+
+  .worked-example {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.85rem;
+  }
+
+  .worked-example h3 { margin: 0 0 0.5rem 0; font-size: 1rem; color: var(--primary); }
+
+  .worked-example .we-hand {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 0.5rem;
+  }
+
+  .worked-example .we-step { margin: 0.35rem 0; font-size: 0.92rem; }
+  .worked-example .we-step strong { color: var(--primary); }
+
+  .worked-example .we-answer {
+    margin-top: 0.6rem;
+    padding: 0.55rem 0.75rem;
+    background: #ecfdf5;
+    border-left: 4px solid #10b981;
+    border-radius: 4px;
+    font-size: 0.93rem;
+  }
+
+  .count-drill {
+    background: var(--surface);
+    border: 2px solid var(--learn-border);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .count-drill h2 { margin: 0 0 0.5rem 0; font-size: 1.05rem; color: var(--primary); }
+
+  .count-drill .cd-hand {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 1.1rem;
+    line-height: 1.75;
+    margin: 0.5rem 0;
+  }
+
+  .count-drill .cd-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.6rem 0;
+  }
+
+  .count-drill label { font-size: 0.9rem; font-weight: 600; }
+
+  .count-drill input[type="number"] {
+    width: 4.5rem;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 0.95rem;
+  }
+
+  .count-drill .cd-feedback {
+    margin-top: 0.5rem;
+    font-size: 0.92rem;
+    display: none;
+    padding: 0.6rem 0.8rem;
+    border-radius: 5px;
+  }
+
+  .count-drill .cd-feedback.ok {
+    background: var(--success-bg);
+    border-left: 4px solid var(--success-border);
+    display: block;
+  }
+
+  .count-drill .cd-feedback.bad {
+    background: var(--error-bg);
+    border-left: 4px solid var(--error-border);
+    display: block;
+  }
+
+  .why-not {
+    margin-top: 0.6rem;
+    padding: 0.55rem 0.75rem;
+    background: #fff7ed;
+    border-left: 4px solid #f97316;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #9a3412;
+  }
+
+  .why-not strong { color: #7c2d12; }
+
+  .vul-badge {
+    display: inline-block;
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-left: 0.35rem;
+  }
+
+  .vul-none { background: #e5e7eb; color: #374151; }
+  .vul-ns { background: #dbeafe; color: #1e40af; }
+  .vul-ew { background: #fee2e2; color: #991b1b; }
+  .vul-both { background: #fef3c7; color: #92400e; }
+
+  .next-step-box {
+    margin-top: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    background: #f0f9ff;
+    border-left: 4px solid #0ea5e9;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    display: none;
+  }
+
+  .next-step-box strong { color: #075985; }
+
+  .explain-box {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.8rem;
+    background: #fafafa;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.88rem;
+  }
+
+  .explain-box textarea {
+    width: 100%;
+    min-height: 3rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.4rem;
+    font-family: inherit;
+    font-size: 0.88rem;
+    margin-top: 0.35rem;
+    resize: vertical;
+  }
+
+  .review-banner {
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-radius: 6px;
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .review-banner.show { display: flex; }
+  .review-banner strong { color: #92400e; }
+  .review-actions { display: flex; gap: 0.5rem; }
+
+  .track-selector { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+
+  .track-btn {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .track-btn:hover { background: #f3f4f6; }
+
+  .track-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .guided-steps {
+    margin-top: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+  }
+
+  .guided-steps .gs-title {
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.4rem;
+  }
+
+  .guided-steps .gs-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.2rem 0;
+    border-bottom: 1px dashed #e5e7eb;
+  }
+
+  .guided-steps .gs-row:last-child { border-bottom: none; }
+
+  .guided-steps .gs-row span:last-child {
+    font-weight: 700;
+    color: #166534;
+  }
+
+  .kbd-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    text-align: right;
+  }
+
+  .kbd-hint kbd {
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    border-radius: 3px;
+    padding: 0.05rem 0.3rem;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.78rem;
+  }
+
+  .shape-panel {
+    margin-top: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--shape-bg);
+    border: 1px solid #bae6fd;
+    border-radius: 6px;
+    font-size: 0.9rem;
+  }
+
+  .shape-panel .sp-title { font-weight: 700; color: #0369a1; margin-bottom: 0.4rem; }
+
+  .shape-panel .sp-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.2rem 0;
+    border-bottom: 1px dashed #bae6fd;
+  }
+
+  .shape-panel .sp-row:last-child { border-bottom: none; }
+  .shape-panel .sp-row span:last-child { font-weight: 700; color: #075985; }
+
+  .shape-badge {
+    display: inline-block;
+    padding: 0.12rem 0.5rem;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-left: 0.35rem;
+  }
+
+  .shape-balanced { background: #dcfce7; color: #166534; }
+  .shape-semibalanced { background: #fef9c3; color: #854d0e; }
+  .shape-unbalanced { background: #fee2e2; color: #991b1b; }
+
+  .shape-visual {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.35rem;
+    height: 4.2rem;
+    margin: 0.5rem 0;
+  }
+
+  .shape-bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+  }
+
+  .shape-bar {
+    width: 100%;
+    max-width: 2.2rem;
+    background: #0ea5e9;
+    border-radius: 3px 3px 0 0;
+    min-height: 0.25rem;
+    transition: height 0.2s;
+  }
+
+  .shape-bar.balanced { background: #10b981; }
+  .shape-bar.semibalanced { background: #f59e0b; }
+  .shape-bar.unbalanced { background: #ef4444; }
+
+  .shape-bar-label { font-size: 0.78rem; font-weight: 700; margin-top: 0.2rem; color: #334155; }
+  .shape-bar-count { font-size: 0.78rem; font-weight: 700; color: #0f172a; }
+
+  .shape-ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.6rem;
+    margin: 0.6rem 0;
+  }
+
+  .shape-ref-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.5rem 0.65rem;
+    background: #fff;
+    font-size: 0.85rem;
+  }
+
+  .shape-ref-card .src-name {
+    font-weight: 700;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.95rem;
+  }
+
+  .shape-ref-card .src-tag {
+    display: inline-block;
+    padding: 0.08rem 0.4rem;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-left: 0.3rem;
+  }
+
+  .shape-ref-card .src-desc { margin-top: 0.25rem; font-size: 0.8rem; color: var(--muted); }
+
+  .shape-drill {
+    background: var(--surface);
+    border: 2px solid var(--shape-border);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .shape-drill h2 { margin: 0 0 0.5rem 0; font-size: 1.05rem; color: var(--primary); }
+
+  .shape-drill .sd-hand {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 1.1rem;
+    line-height: 1.75;
+    margin: 0.5rem 0;
+  }
+
+  .shape-drill .sd-options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+
+  .shape-option-btn {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .shape-option-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--shape-border); }
+  .shape-option-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .shape-option-btn.correct { background: #10b981; color: #fff; border-color: #059669; }
+  .shape-option-btn.wrong { background: #ef4444; color: #fff; border-color: #dc2626; }
+
+  .shape-drill .sd-feedback {
+    margin-top: 0.5rem;
+    font-size: 0.92rem;
+    display: none;
+    padding: 0.6rem 0.8rem;
+    border-radius: 5px;
+  }
+
+  .shape-drill .sd-feedback.ok {
+    background: var(--success-bg);
+    border-left: 4px solid var(--success-border);
+    display: block;
+  }
+
+  .shape-drill .sd-feedback.bad {
+    background: var(--error-bg);
+    border-left: 4px solid var(--error-border);
+    display: block;
+  }
+
+  .shape-drill .sd-score { margin-top: 0.6rem; font-size: 0.88rem; color: var(--muted); }
+
+  .learning-path {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .learning-path h2 { margin: 0 0 0.5rem 0; font-size: 1.05rem; color: var(--primary); }
+
+  .path-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+  }
+
+  .path-step {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #f3f4f6;
+    border-radius: 20px;
+    padding: 0.3rem 0.7rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+
+  .path-step:hover { background: #e5e7eb; }
+
+  .path-step .ps-num {
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    width: 1.3rem;
+    height: 1.3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .path-step .ps-label { font-weight: 600; color: #374151; }
+  .path-arrow { color: var(--muted); font-weight: 700; }
+
+  .progress-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .progress-card h2 { margin: 0 0 0.5rem 0; font-size: 1.05rem; color: var(--primary); }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.3rem 0;
+    font-size: 0.88rem;
+  }
+
+  .progress-row .pr-label { width: 9rem; font-weight: 600; color: #374151; }
+
+  .progress-row .pr-bar {
+    flex: 1;
+    height: 0.7rem;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-row .pr-fill {
+    height: 100%;
+    background: #10b981;
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+
+  .progress-row .pr-fill.low { background: #ef4444; }
+  .progress-row .pr-fill.mid { background: #f59e0b; }
+  .progress-row .pr-fill.high { background: #10b981; }
+
+  .progress-row .pr-score {
+    width: 4.5rem;
+    text-align: right;
+    font-weight: 700;
+    color: #374151;
+  }
+
+  .progress-total {
+    margin-top: 0.4rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid #e5e7eb;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  .bid-explain {
+    margin-top: 0.6rem;
+    padding: 0.55rem 0.75rem;
+    background: #f5f3ff;
+    border-left: 4px solid #8b5cf6;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    color: #4c1d95;
+  }
+
+  .bid-explain strong { color: #3b0764; }
+
+  .partner-hand-box {
+    margin-top: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    background: #fafaf9;
+    border: 1px dashed #a8a29e;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    display: none;
+  }
+
+  .partner-hand-box .ph-hand {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 1rem;
+    line-height: 1.65;
+    margin-top: 0.35rem;
+  }
+
+  .partner-hand-box .ph-note {
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .retry-btn {
+    margin-top: 0.6rem;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    border-radius: 6px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .retry-btn:hover { background: #fde68a; }
+
+  .spot-mode-box {
+    background: var(--surface);
+    border: 2px solid #f59e0b;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .spot-mode-box h2 { margin: 0 0 0.5rem 0; font-size: 1.05rem; color: var(--primary); }
+
+  .spot-mode-box .sm-hand {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin: 0.5rem 0;
+  }
+
+  .spot-mode-box .sm-bid { font-size: 1rem; margin: 0.5rem 0; }
+  .spot-mode-box .sm-bid strong { font-size: 1.15rem; color: #b45309; }
+
+  .spot-mode-box .sm-options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+
+  .spot-option-btn {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .spot-option-btn:hover:not(:disabled) { background: #f1f5f9; border-color: #f59e0b; }
+  .spot-option-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .spot-option-btn.correct { background: #10b981; color: #fff; border-color: #059669; }
+  .spot-option-btn.wrong { background: #ef4444; color: #fff; border-color: #dc2626; }
+
+  .spot-mode-box .sm-feedback {
+    margin-top: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    display: none;
+  }
+
+  .spot-mode-box .sm-feedback.ok {
+    background: var(--success-bg);
+    border-left: 4px solid var(--success-border);
+    display: block;
+  }
+
+  .spot-mode-box .sm-feedback.bad {
+    background: var(--error-bg);
+    border-left: 4px solid var(--error-border);
+    display: block;
+  }
+
+  .glossary-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+
+  .glossary-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.88rem;
+  }
+
+  .glossary-item .gi-term { font-weight: 700; color: var(--primary); margin-bottom: 0.15rem; }
+  .glossary-item .gi-def { color: #475569; }
+
+  .explain-feedback {
+    margin-top: 0.4rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    display: none;
+  }
+
+  .explain-feedback.good {
+    background: var(--success-bg);
+    border-left: 3px solid var(--success-border);
+    display: block;
+  }
+
+  .explain-feedback.missing {
+    background: var(--hint-bg);
+    border-left: 3px solid var(--hint-border);
+    display: block;
+  }
+
+  .explain-feedback .ef-tag {
+    display: inline-block;
+    padding: 0.05rem 0.35rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-right: 0.25rem;
+  }
+
+  .ef-tag.found { background: #d1fae5; color: #065f46; }
+  .ef-tag.missed { background: #fee2e2; color: #991b1b; }
+
+  .print-note { text-align: right; margin-bottom: 0.75rem; }
+
+  @media print {
+    header, .print-note { display: none !important; }
+    body { background: #fff; }
+    main { margin: 0; padding: 0; max-width: 100%; }
+    .card { break-inside: avoid; box-shadow: none; border: 1px solid #999; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <img src="icons/hanko.png" alt="Hanko seal" class="hanko-logo">
+    <h1>SAYC Bridge Cheat Sheet &amp; Trainer</h1>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('drill', this)">Interactive Drill</button>
+    <button class="tab-btn" onclick="switchTab('learn', this)">Guided Learn</button>
+    <button class="tab-btn" onclick="switchTab('count', this)">Count HCP</button>
+    <button class="tab-btn" onclick="switchTab('shape', this)">Shape</button>
+    <button class="tab-btn" onclick="switchTab('cheatsheet', this)">Cheat Sheet</button>
+    <button class="tab-btn" onclick="switchTab('glossary', this)">Glossary</button>
+    <button class="tab-btn" onclick="switchTab('howto', this)">How to Play</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============================================================ -->
+  <!-- TAB 1: INTERACTIVE DRILL                                     -->
+  <!-- ============================================================ -->
+  <section id="drill-view" class="view-section active">
+    <div class="learning-path">
+      <h2>Suggested learning path</h2>
+      <div class="path-steps">
+        <div class="path-step" onclick="switchTab('shape', null)">
+          <span class="ps-num">1</span><span class="ps-label">Shape</span>
+        </div>
+        <span class="path-arrow">&rarr;</span>
+        <div class="path-step" onclick="switchTab('count', null)">
+          <span class="ps-num">2</span><span class="ps-label">Count HCP</span>
+        </div>
+        <span class="path-arrow">&rarr;</span>
+        <div class="path-step" onclick="switchTab('learn', null)">
+          <span class="ps-num">3</span><span class="ps-label">Guided Learn</span>
+        </div>
+        <span class="path-arrow">&rarr;</span>
+        <div class="path-step" onclick="switchTab('drill', null)">
+          <span class="ps-num">4</span><span class="ps-label">Drill</span>
+        </div>
+        <span class="path-arrow">&rarr;</span>
+        <div class="path-step" onclick="switchTab('cheatsheet', null)">
+          <span class="ps-num">5</span><span class="ps-label">Cheat Sheet</span>
+        </div>
+        <span class="path-arrow">&rarr;</span>
+        <div class="path-step" onclick="switchTab('glossary', null)">
+          <span class="ps-num">6</span><span class="ps-label">Glossary</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-card" id="progress-card">
+      <h2>Your progress</h2>
+      <div id="progress-bars"></div>
+      <div class="progress-total" id="progress-total"></div>
+    </div>
+
+    <div class="review-banner" id="review-banner">
+      <span><strong>Review mode:</strong> <span id="review-count">0</span> missed hand(s) waiting.</span>
+      <div class="review-actions">
+        <button class="action-btn" onclick="startReview()">Review Missed</button>
+        <button class="action-btn" onclick="clearMissed()">Clear</button>
+      </div>
+    </div>
+
+    <div class="drill-controls">
+      <div class="filter-group">
+        <label for="scenario-filter"><strong>Practice Focus:</strong></label>
+        <select id="scenario-filter" onchange="nextHand()">
+          <option value="all">All Scenarios (Mixed)</option>
+          <option value="open">Opening Bids Only (1st Seat)</option>
+          <option value="resp_suit">Responding to 1-of-a-Suit</option>
+          <option value="resp_1nt">Responding to Strong 1NT (Stayman &amp; Transfers)</option>
+          <option value="resp_weak2">Responding to Weak Twos</option>
+          <option value="slam">Slam Bidding (RKCB 1430)</option>
+        </select>
+        <button class="action-btn primary" onclick="nextHand()">Deal Next Hand &#8635;</button>
+      </div>
+      <div class="scoreboard">
+        <span style="color:#15803d;">Correct: <span id="score-correct">0</span></span>
+        <span>|</span>
+        <span>Attempted: <span id="score-total">0</span></span>
+        <span>|</span>
+        <span>Streak: <span id="score-streak">0</span></span>
+      </div>
+    </div>
+
+    <div class="spot-mode-box" id="spot-mode-box" style="display:none;">
+      <h2>Spot the Mistake</h2>
+      <p style="font-size:0.9rem; margin:0.25rem 0;">A hand and a bid are shown. Is the bid correct? If not, which bid would you make instead?</p>
+      <div class="sm-hand" id="sm-hand"></div>
+      <div class="sm-bid" id="sm-bid"></div>
+      <div class="sm-options" id="sm-options"></div>
+      <div class="sm-feedback" id="sm-feedback"></div>
+      <div style="margin-top:0.5rem;">
+        <button class="action-btn" onclick="nextSpotHand()">New Spot Hand &#8635;</button>
+      </div>
+      <div style="margin-top:0.4rem; font-size:0.85rem; color:var(--muted);">
+        Score: <strong id="sm-score">0</strong> / <span id="sm-total">0</span>
+      </div>
+    </div>
+
+    <div class="drill-layout">
+      <div>
+        <div class="auction-box">
+          <div class="auction-meta">
+            <span id="scenario-tag">Category: Opening Bid</span>
+            <span id="vulnerability-tag">Dealer: South <span class="vul-badge vul-none">Vul: None</span></span>
+          </div>
+          <table class="auction-table">
+            <thead>
+              <tr>
+                <th>West</th>
+                <th>North (Partner)</th>
+                <th>East</th>
+                <th>South (You)</th>
+              </tr>
+            </thead>
+            <tbody id="auction-body"></tbody>
+          </table>
+          <div id="auction-gloss" class="auction-gloss"></div>
+          <div id="partner-note" style="margin-top:0.55rem; font-size:0.88rem; color:#475569; font-style:italic;"></div>
+        </div>
+
+        <div class="hand-display">
+          <div class="hand-header">
+            <h3>Your Hand (South)</h3>
+            <span class="hcp-badge" id="hcp-toggle" onclick="toggleHcp()" title="Click to reveal or hide HCP">Click to show HCP</span>
+          </div>
+          <div class="suit-row"><span class="suit-symbol spade">&#9824;</span><span class="cards-text" id="hand-spades"></span></div>
+          <div class="suit-row"><span class="suit-symbol heart">&#9829;</span><span class="cards-text" id="hand-hearts"></span></div>
+          <div class="suit-row"><span class="suit-symbol diamond">&#9830;</span><span class="cards-text" id="hand-diamonds"></span></div>
+          <div class="suit-row"><span class="suit-symbol club">&#9827;</span><span class="cards-text" id="hand-clubs"></span></div>
+
+          <div id="hcp-worked" class="hcp-worked" style="display:none;"></div>
+          <div id="shape-panel" class="shape-panel" style="display:none;"></div>
+          <div id="guided-steps" class="guided-steps" style="display:none;"></div>
+          <div id="partner-hand-box" class="partner-hand-box"></div>
+        </div>
+
+        <div class="helper-bar">
+          <button class="action-btn" onclick="toggleHint()">Show Hint</button>
+          <button class="action-btn" onclick="revealAnswer()">Give Up / Show Answer</button>
+        </div>
+
+        <div id="hint-box" class="hint-box"></div>
+
+        <div class="edu-note">
+          <strong>SAYC reminder:</strong> Strong 1NT = <strong>15–17 HCP</strong> balanced. Five-card majors. 2/1 responses are game forcing.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="bidding-box-title">
+          <span>Select Your Bid</span>
+          <span style="font-size:0.82rem; font-weight:normal; color:var(--muted);">SAYC: 5-Card Majors, 15–17 1NT</span>
+        </div>
+        <div class="bidding-grid" id="bidding-grid"></div>
+
+        <div class="explain-box" id="explain-box">
+          <label for="explain-input"><strong>Before you bid — in one line, why?</strong> (optional, builds recall)</label>
+          <textarea id="explain-input" placeholder="e.g. '16 HCP, balanced, so open 1NT'"></textarea>
+          <div id="explain-feedback" class="explain-feedback"></div>
+        </div>
+
+        <div class="kbd-hint">
+          Shortcuts: <kbd>P</kbd> Pass · <kbd>1</kbd>–<kbd>7</kbd> then <kbd>C</kbd>/<kbd>D</kbd>/<kbd>H</kbd>/<kbd>S</kbd>/<kbd>N</kbd> bid · <kbd>N</kbd> next hand
+        </div>
+
+        <div id="analysis-box" class="analysis-box">
+          <h4 id="analysis-title"></h4>
+          <div id="analysis-text"></div>
+          <div id="bid-explain" class="bid-explain" style="display:none;"></div>
+          <div id="why-not-box" class="why-not" style="display:none;"></div>
+          <div id="next-step-box" class="next-step-box"></div>
+          <button class="retry-btn" id="retry-btn" onclick="retryCurrentHand()">Try This Hand Again</button>
+          <div style="margin-top:0.85rem;">
+            <button class="action-btn primary" onclick="nextHand()">Next Hand &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- TAB 2: GUIDED LEARN                                          -->
+  <!-- ============================================================ -->
+  <section id="learn-view" class="view-section">
+    <div class="learn-intro">
+      <h2>Guided Learn Mode</h2>
+      <p>No scoring, no pressure. Each track walks through a worked example, then lets you step through a hand with the reasoning spelled out. Use this before the drill if you're rusty.</p>
+      <div class="learn-steps">
+        <span class="learn-step">1. Count HCP</span>
+        <span class="learn-step">2. Check shape</span>
+        <span class="learn-step">3. Check 5-card major</span>
+        <span class="learn-step">4. Decide the bid</span>
+      </div>
+    </div>
+
+    <div class="track-selector" id="learn-track-selector"></div>
+    <div id="learn-content"></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- TAB 3: COUNT HCP MINI-DRILL                                  -->
+  <!-- ============================================================ -->
+  <section id="count-view" class="view-section">
+    <div class="count-drill">
+      <h2>Count HCP &amp; Length Points — Mini Drill</h2>
+      <p style="font-size:0.9rem; margin:0.25rem 0;">A hand is shown. Enter the HCP total and the length points for the longest suit. Get both right to move on.</p>
+      <div class="cd-hand" id="cd-hand"></div>
+      <div class="cd-inputs">
+        <label for="cd-hcp">HCP:</label>
+        <input type="number" id="cd-hcp" min="0" max="40" placeholder="0">
+        <label for="cd-length">Length pts:</label>
+        <input type="number" id="cd-length" min="0" max="5" placeholder="0">
+        <button class="action-btn primary" onclick="checkCount()">Check</button>
+        <button class="action-btn" onclick="nextCountHand()">New Hand &#8635;</button>
+      </div>
+      <div class="cd-feedback" id="cd-feedback"></div>
+      <div style="margin-top:0.6rem; font-size:0.88rem; color:var(--muted);">
+        Score: <strong id="cd-score">0</strong> / <span id="cd-total">0</span>
+      </div>
+    </div>
+
+    <div class="edu-note">
+      <strong>Reminder:</strong> HCP = A 4, K 3, Q 2, J 1. Length points = longest suit minus 4 (5-card suit = +1, 6-card = +2, 7-card = +3). Count length points for <em>one</em> suit only.
+    </div>
+
+    <div class="edu-note" style="background:#fef3c7; border-left-color:#f59e0b; color:#92400e;">
+      <strong>Length points vs distribution points:</strong> Length points (longest suit only) are for <em>opening and responding</em>. Distribution points (void = 3, singleton = 2, doubleton = 1) are for <em>supporting partner's suit</em> or dummy play. Don't add both to the same hand.
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- TAB 4: SHAPE LEARNING                                        -->
+  <!-- ============================================================ -->
+  <section id="shape-view" class="view-section">
+    <div class="shape-drill">
+      <h2>Shape Mini Drill — Balanced, Semi-Balanced or Unbalanced?</h2>
+      <p style="font-size:0.9rem; margin:0.25rem 0;">A hand is shown. Classify its shape. This trains the "is this balanced?" judgment you need before choosing 1NT.</p>
+      <div class="sd-hand" id="sd-hand"></div>
+      <div class="sd-options" id="sd-options">
+        <button class="shape-option-btn" onclick="checkShape('balanced')">Balanced</button>
+        <button class="shape-option-btn" onclick="checkShape('semi-balanced')">Semi-Balanced</button>
+        <button class="shape-option-btn" onclick="checkShape('unbalanced')">Unbalanced</button>
+      </div>
+      <div class="sd-feedback" id="sd-feedback"></div>
+      <div style="margin-top:0.5rem;">
+        <button class="action-btn" onclick="nextShapeHand()">New Hand &#8635;</button>
+      </div>
+      <div class="sd-score">
+        Score: <strong id="sd-score">0</strong> / <span id="sd-total">0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>What "Shape" Means</h2>
+      <p style="font-size:0.93rem; margin-top:0;">Shape (or distribution) is the <strong>length of each suit</strong>, written from longest to shortest. In SAYC it drives two things: whether you can open <strong>1NT</strong> (balanced) and whether you can open <strong>1♥ or 1♠</strong> (5+ cards).</p>
+
+      <div class="shape-ref-grid">
+        <div class="shape-ref-card">
+          <div class="src-name">4-3-3-3 <span class="src-tag shape-balanced">Balanced</span></div>
+          <div class="src-desc">One 4-card suit, three 3-card suits. The most balanced shape.</div>
+        </div>
+        <div class="shape-ref-card">
+          <div class="src-name">4-4-3-2 <span class="src-tag shape-balanced">Balanced</span></div>
+          <div class="src-desc">Two 4-card suits, one 3, one 2. Also balanced.</div>
+        </div>
+        <div class="shape-ref-card">
+          <div class="src-name">5-3-3-2 <span class="src-tag shape-balanced">Balanced</span></div>
+          <div class="src-desc">One 5-card suit, two 3s, one 2. Still balanced (SAYC allows a 5-card major in 1NT).</div>
+        </div>
+        <div class="shape-ref-card">
+          <div class="src-name">5-4-2-2 <span class="src-tag shape-semibalanced">Semi-Balanced</span></div>
+          <div class="src-desc">Not balanced for 1NT. Suit-oriented.</div>
+        </div>
+        <div class="shape-ref-card">
+          <div class="src-name">6-3-2-2 <span class="src-tag shape-semibalanced">Semi-Balanced</span></div>
+          <div class="src-desc">A 6-card suit. Weak Two or suit opening territory, not 1NT.</div>
+        </div>
+        <div class="shape-ref-card">
+          <div class="src-name">5-4-3-1 <span class="src-tag shape-unbalanced">Unbalanced</span></div>
+          <div class="src-desc">Singleton. Suit-oriented; count distribution points when supporting.</div>
+        </div>
+        <div class="shape-ref-card">
+          <div class="src-name">5-5-2-1 <span class="src-tag shape-unbalanced">Unbalanced</span></div>
+          <div class="src-desc">Two 5-card suits. Very distributional; Rule of 20 candidate.</div>
+        </div>
+        <div class="shape-ref-card">
+          <div class="src-name">6-5-1-1 <span class="src-tag shape-unbalanced">Unbalanced</span></div>
+          <div class="src-desc">Extreme shape. Pre-empt or two-suiter; not a 1NT hand.</div>
+        </div>
+        <div class="shape-ref-card">
+          <div class="src-name">7-3-2-1 <span class="src-tag shape-unbalanced">Unbalanced</span></div>
+          <div class="src-desc">A 7-card suit. Pre-empt territory (3-level).</div>
+        </div>
+        <div class="shape-ref-card">
+          <div class="src-name">4-4-4-1 <span class="src-tag shape-unbalanced">Unbalanced</span></div>
+          <div class="src-desc">Three 4-card suits and a singleton. Very distributional — never 1NT.</div>
+        </div>
+      </div>
+
+      <div class="edu-note">
+        <strong>The SAYC 1NT test:</strong> A hand is balanced for a Strong 1NT if its shape is <strong>4-3-3-3, 4-4-3-2, or 5-3-3-2</strong>. With <strong>15–17 HCP</strong>, open 1NT.
+      </div>
+
+      <div class="edu-note" style="background:#fef3c7; border-left-color:#f59e0b; color:#92400e;">
+        <strong>Why shape matters:</strong> Balanced hands play well in Notrumps because you have stoppers in most suits and no ruffing value. Unbalanced hands play well in suits because you can ruff losers in the short hand. Opening 1NT with a singleton (e.g. 5-4-3-1) is a classic beginner error — you'll often have no stopper in the singleton suit.
+      </div>
+
+      <div class="edu-note" style="background:#fdf2f8; border-left-color:#ec4899; color:#9d174d;">
+        <strong>Shape + length points together:</strong> Shape tells you <em>whether</em> to open 1NT. Length points tell you <em>how strong</em> your hand is when you open a suit. A 5-4-3-1 hand with 12 HCP has 12 HCP + 1 length point = 13 "playing points" — but it is <strong>not</strong> a 1NT opener because of the singleton.
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.25rem;">
+      <h2>Shape and the 1NT Decision — Worked Examples</h2>
+
+      <div class="worked-example">
+        <h3>Example 1 — Balanced, 16 HCP → open 1NT</h3>
+        <div class="we-hand">
+          ♠ A K 7 2<br>
+          ♥ Q J 5<br>
+          ♦ K Q 4<br>
+          ♣ 9 8 6
+        </div>
+        <div class="we-step"><strong>Shape:</strong> 4-3-3-3 → <strong>balanced</strong></div>
+        <div class="we-step"><strong>HCP:</strong> 4 + 3 + 2 + 1 + 3 + 2 = <strong>15 HCP</strong> (or 17 if Q♣)</div>
+        <div class="we-step"><strong>Decision:</strong> Balanced + 15–17 HCP → <strong>1NT</strong></div>
+        <div class="we-answer">Open <strong>1NT</strong>. SAYC uses a Strong 1NT (15–17 HCP).</div>
+      </div>
+
+      <div class="worked-example">
+        <h3>Example 2 — Unbalanced, 5-card major → open the major</h3>
+        <div class="we-hand">
+          ♠ A K 7 6 2<br>
+          ♥ Q J 5 3<br>
+          ♦ K 10 4<br>
+          ♣ 9
+        </div>
+        <div class="we-step"><strong>Shape:</strong> 5-4-3-1 → <strong>unbalanced</strong> (singleton Club)</div>
+        <div class="we-step"><strong>HCP:</strong> 4 + 3 + 2 + 1 + 3 = <strong>13 HCP</strong></div>
+        <div class="we-step"><strong>Decision:</strong> 5-card Spade suit → open <strong>1♠</strong></div>
+        <div class="we-answer">Open <strong>1♠</strong>. SAYC uses 5-card majors, so with a 5-card major, open it.</div>
+      </div>
+
+      <div class="worked-example">
+        <h3>Example 3 — Balanced but 13–14, not 1NT</h3>
+        <div class="we-hand">
+          ♠ A K 7 2<br>
+          ♥ Q J 5<br>
+          ♦ K 10 4<br>
+          ♣ 9 8 6
+        </div>
+        <div class="we-step"><strong>Shape:</strong> 4-3-3-3 → <strong>balanced</strong></div>
+        <div class="we-step"><strong>HCP:</strong> 4 + 3 + 2 + 1 + 3 = <strong>13 HCP</strong></div>
+        <div class="we-step"><strong>Decision:</strong> Too weak for Strong 1NT (15–17). Open <strong>1♣</strong> (or 1♦ — with 4-4 minors you open 1♦) and rebid 1NT.</div>
+        <div class="we-answer">Open <strong>1♣</strong>, then rebid <strong>1NT</strong> (showing 13–14 balanced).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- TAB 5: ONE-PAGE CHEAT SHEET                                  -->
+  <!-- ============================================================ -->
+  <section id="cheatsheet-view" class="view-section">
+    <div class="print-note">
+      <button class="action-btn primary" onclick="window.print()">Print One-Page Cheat Sheet</button>
+    </div>
+
+    <div class="sheet-grid">
+      <div class="card">
+        <h2>1. SAYC Opening Bids &amp; Point Ranges</h2>
+        <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">HCP: A=4, K=3, Q=2, J=1. Borderline 11–12 HCP: open if <strong>Rule of 20</strong> applies (HCP + two longest suits ≥ 20).</p>
+        <table>
+          <thead>
+            <tr><th>Opening</th><th>HCP</th><th>Requirements</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1<span class="spade">&#9824;</span> / 1<span class="heart">&#9829;</span></strong></td><td><strong>12–21</strong></td><td><strong>5+ cards</strong> in the major. Open the longer major if you have two; with 5-5 open the higher-ranking.</td></tr>
+            <tr><td><strong>1<span class="diamond">&#9830;</span> / 1<span class="club">&#9827;</span></strong></td><td><strong>12–21</strong></td><td><strong>3+ cards</strong> in the minor. With 4-4 in the minors, open <strong>1<span class="diamond">&#9830;</span></strong>.</td></tr>
+            <tr><td><strong>1NT</strong></td><td><strong>15–17</strong></td><td><strong>Balanced</strong> (4-3-3-3, 4-4-3-2, 5-3-3-2). Strong.</td></tr>
+            <tr><td><strong>2<span class="club">&#9827;</span></strong></td><td><strong>22+</strong></td><td><strong>Artificial &amp; Game Forcing</strong> (or 9+ playing tricks). Partner bids 2<span class="diamond">&#9830;</span> waiting (0–7 HCP).</td></tr>
+            <tr><td><strong>2<span class="diamond">&#9830;</span>/2<span class="heart">&#9829;</span>/2<span class="spade">&#9824;</span></strong></td><td><strong>5–10</strong></td><td><strong>Weak Two:</strong> Good <strong>6-card suit</strong> (2 of top 3 or 3 of top 5 honours).</td></tr>
+            <tr><td><strong>2NT</strong></td><td><strong>20–21</strong></td><td><strong>Balanced</strong>, 20–21 HCP.</td></tr>
+            <tr><td><strong>3-Level</strong></td><td><strong>5–9</strong></td><td><strong>Pre-empt:</strong> <strong>7-card suit</strong>, weak hand, obstructive.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>2. Responding to 1-of-a-Suit</h2>
+        <ul class="clean-list">
+          <li><strong>0–5 HCP:</strong> <strong>Pass.</strong></li>
+          <li><strong>6–10 HCP:</strong>
+            <ul>
+              <li><strong>Single raise</strong> (e.g. 1<span class="heart">&#9829;</span>–2<span class="heart">&#9829;</span>) with <strong>4+ card support</strong> (8-card fit).</li>
+              <li><strong>New suit at 1-level</strong> (4+ cards, forcing 1 round).</li>
+              <li><strong>1NT</strong> (6–10 HCP, denies a 4-card suit biddable at 1-level and denies a fit).</li>
+              <li><strong>Weak jump shift</strong> (e.g. 1♣–2♥): 0–6 HCP, 6+ card suit, pre-emptive.</li>
+            </ul>
+          </li>
+          <li><strong>10–12 HCP:</strong>
+            <ul>
+              <li><strong>Limit jump raise</strong> to 3-level with <strong>4+ card support</strong> (invitational).</li>
+              <li><strong>New suit at 2-level</strong> — in SAYC, a 2/1 response is <strong>game forcing</strong> (10+ HCP).</li>
+              <li><strong>2NT</strong> (13–15 HCP, balanced, denies a 4-card major and denies a fit).</li>
+            </ul>
+          </li>
+          <li><strong>13+ HCP (Game-Going):</strong>
+            <ul>
+              <li><strong>2/1 response</strong> (e.g. 1♠–2♥): game forcing (10+ HCP, 4+ cards).</li>
+              <li><strong>Jacoby 2NT</strong> (1M–2NT): 13+ HCP, 4+ trump support, game forcing.</li>
+              <li><strong>3NT</strong>: 16–17 HCP, balanced, no fit.</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>3. Strong 1NT (15–17 HCP) Responses</h2>
+        <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">Game needs <strong>25+ combined HCP</strong>. With a Strong 1NT (15–17), partner needs <strong>8–9 HCP to invite</strong>, <strong>10+ to bid game</strong>.</p>
+        <ul class="clean-list">
+          <li><strong>Pass:</strong> 0–7 HCP, balanced (or no 5-card suit).</li>
+          <li><strong>2NT:</strong> <strong>8–9 HCP</strong>, balanced (invitational; opener bids 3NT with 17).</li>
+          <li><strong>3NT:</strong> <strong>10+ HCP</strong>, balanced, no 4-card major.</li>
+          <li><strong>2<span class="club">&#9827;</span> (Stayman):</strong> <strong>8+ HCP</strong> with at least one <strong>4-card major</strong>.
+            <ul>
+              <li>Opener bids: <strong>2<span class="diamond">&#9830;</span></strong> (none), <strong>2<span class="heart">&#9829;</span></strong> (4+ <span class="heart">&#9829;</span>), or <strong>2<span class="spade">&#9824;</span></strong> (4+ <span class="spade">&#9824;</span>, denies 4 <span class="heart">&#9829;</span>).</li>
+            </ul>
+          </li>
+          <li><strong>Red-Suit Transfers (0+ HCP, 5+ card major):</strong>
+            <ul>
+              <li><strong>1NT – 2<span class="diamond">&#9830;</span></strong> &rarr; Opener bids <strong>2<span class="heart">&#9829;</span></strong> (shows 5+ <span class="heart">&#9829;</span>).</li>
+              <li><strong>1NT – 2<span class="heart">&#9829;</span></strong> &rarr; Opener bids <strong>2<span class="spade">&#9824;</span></strong> (shows 5+ <span class="spade">&#9824;</span>).</li>
+              <li><em>After transfer:</em> Pass with 0–7; bid 2NT (5 cards) or 3M (6+ cards) with 8–9; bid 3NT (5 cards) or 4M (6+ cards) with 10+.</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>4. Weak Twos &amp; Slam (RKCB 1430)</h2>
+        <p style="font-size:0.88rem; margin:0 0 0.3rem;"><strong>Responding to Weak Twos (2<span class="diamond">&#9830;</span> / 2<span class="heart">&#9829;</span> / 2<span class="spade">&#9824;</span>):</strong></p>
+        <ul class="clean-list">
+          <li><strong>Pass:</strong> Weak hand, no fit.</li>
+          <li><strong>Raise to 3M:</strong> Pre-emptive / obstructive (3+ trumps, weak).</li>
+          <li><strong>2NT (Feature Ask):</strong> <strong>14+ HCP</strong>. Opener bids an outside Ace/King with a maximum (9–10 HCP), or rebids their suit at 3-level with a minimum (5–8 HCP).</li>
+          <li><strong>4M:</strong> To play (14+ HCP + fit) or pure sacrifice (4+ trumps).</li>
+        </ul>
+        <p style="font-size:0.88rem; margin:0.65rem 0 0.3rem;"><strong>4NT RKCB (1430) — 5 Key Cards (4 Aces + Trump King):</strong></p>
+        <ul class="clean-list">
+          <li><strong>5<span class="club">&#9827;</span>:</strong> 1 or 4 Key Cards &nbsp;|&nbsp; <strong>5<span class="diamond">&#9830;</span>:</strong> 3 or 0 Key Cards</li>
+          <li><strong>5<span class="heart">&#9829;</span>:</strong> 2 Key Cards <em>without</em> Trump Q &nbsp;|&nbsp; <strong>5<span class="spade">&#9824;</span>:</strong> 2 Key Cards <em>with</em> Trump Q</li>
+          <li><strong>5NT:</strong> Guarantees all 5 Key Cards; asks for outside Kings.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>5. SAYC vs Acol — Key Differences</h2>
+        <ul class="clean-list">
+          <li><strong>1NT opening:</strong> SAYC = <strong>15–17</strong> (Strong). Acol = 12–14 (Weak).</li>
+          <li><strong>2NT opening:</strong> SAYC = <strong>20–21</strong>. Acol = 20–22.</li>
+          <li><strong>2♣ opening:</strong> SAYC = <strong>22+</strong>. Acol = 23+.</li>
+          <li><strong>Major openings:</strong> SAYC = <strong>5-card majors</strong>. Acol = 4-card majors.</li>
+          <li><strong>Minor openings:</strong> SAYC = <strong>3+ minors</strong> (open 1♦ with 4-4). Acol = 4+ minors.</li>
+          <li><strong>2/1 responses:</strong> SAYC = <strong>game forcing</strong>. Acol = forcing 1 round.</li>
+          <li><strong>1NT response to 1-of-a-suit:</strong> SAYC = 6–10. Acol = 6–9.</li>
+          <li><strong>2NT response:</strong> SAYC = 13–15. Acol = 11–12.</li>
+          <li><strong>3NT response:</strong> SAYC = 16–17. Acol = 13+.</li>
+          <li><strong>Jacoby 2NT:</strong> SAYC = 1M–2NT game-forcing raise. Acol = not used.</li>
+          <li><strong>Weak jump shifts:</strong> SAYC = used. Acol = not used.</li>
+        </ul>
+        <div class="edu-note">
+          <strong>Most common mistake when switching from Acol to SAYC:</strong> opening 1NT with 12–14 HCP (that's Acol). In SAYC, 12–14 balanced hands open a suit and rebid 1NT. Similarly, don't open a 4-card major in SAYC — you need 5.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>6. Scoring Awareness (why 25 HCP matters)</h2>
+        <ul class="clean-list">
+          <li><strong>Partscore</strong> (below game): small bonus. Stop low when you can't reach game.</li>
+          <li><strong>Game bonus:</strong> 3NT = 100 (non-vul) / 500 (vul); 4<span class="heart">&#9829;</span>/4<span class="spade">&#9824;</span> = 120 / 620; 5<span class="club">&#9827;</span>/5<span class="diamond">&#9830;</span> = 120 / 620.</li>
+          <li><strong>Small slam</strong> (12 tricks): extra 500 / 750 bonus. <strong>Grand slam</strong> (13 tricks): extra 1000 / 1500.</li>
+          <li><strong>25 HCP</strong> is the classic threshold for 3NT because it gives roughly a 50%+ chance of making 9 tricks.</li>
+          <li><strong>Vulnerability</strong> doubles game and slam bonuses but also makes sacrifices more expensive.</li>
+        </ul>
+        <div class="edu-note">
+          <strong>Where does "25 HCP" come from?</strong> A full deck has 40 HCP. If you have 25, opponents have 15. With 25 combined you typically hold enough high cards to make 9 tricks in Notrumps about half the time. With only 24, the odds drop below 50%, so bidding game is a bad bet.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>7. The Law of Total Tricks (LTT)</h2>
+        <p style="font-size:0.9rem; margin-top:0;">A simple guideline for competitive bidding: <strong>your side can safely bid to a level equal to the total number of trumps you and partner hold in your agreed suit.</strong></p>
+        <table class="length-table">
+          <thead>
+            <tr><th>Combined trumps</th><th>Safe level</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>8 cards (e.g. 4+4 or 5+3)</td><td class="pts">2-level</td><td>Bid to 2♥ over their 1♠</td></tr>
+            <tr><td>9 cards (e.g. 5+4)</td><td class="pts">3-level</td><td>Bid to 3♥ over their 2♠</td></tr>
+            <tr><td>10 cards (e.g. 5+5)</td><td class="pts">4-level</td><td>Bid to 4♥ over their 3♠</td></tr>
+            <tr><td>11 cards</td><td class="pts">5-level</td><td>Bid to 5♥ over their 4♠</td></tr>
+          </tbody>
+        </table>
+        <div class="edu-note">
+          <strong>How to use it:</strong> In a competitive auction, count your side's trumps. If you have 9 trumps, bid to the 3-level — even if you're weak. The opponents likely have 8 trumps and can make 2 of their suit, so 3 of yours is a good sacrifice.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- TAB 6: GLOSSARY                                              -->
+  <!-- ============================================================ -->
+  <section id="glossary-view" class="view-section">
+    <div class="card">
+      <h2>SAYC Bridge Glossary</h2>
+      <p style="font-size:0.93rem; margin-top:0;">All the terms used across this trainer, defined in plain English.</p>
+      <div class="glossary-list" id="glossary-list"></div>
+    </div>
+  </section>
+  <!-- ============================================================ -->
+<!-- TAB 7: HOW THE GAME WORKS                                    -->
+<!-- ============================================================ -->
+<section id="howto-view" class="view-section">
+  <div class="card">
+    <h2>How Bridge Works — the game around the bidding</h2>
+    <p style="font-size:0.95rem; margin-top:0;">
+      The drill teaches you what to <em>bid</em>. This tab explains what happens at the table — who bids first, how the auction ends, who plays which hand, and how tricks are won. Read this once and you can sit down and play a hand.
+    </p>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <h2>1. The table</h2>
+    <p>Bridge is a partnership game for four players. Partners sit <strong>opposite</strong> each other:</p>
+    <div class="shape-visual" style="height:auto; gap:1rem; justify-content:center; align-items:center; flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <div style="font-weight:700; color:#1b4332;">North</div>
+        <div style="font-size:0.8rem; color:#6b7280;">Partner</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-weight:700; color:#1b4332;">West</div>
+        <div style="font-size:0.8rem; color:#6b7280;">Opponent</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-weight:700; color:#1b4332;">East</div>
+        <div style="font-size:0.8rem; color:#6b7280;">Opponent</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-weight:700; color:#1b4332;">South</div>
+        <div style="font-size:0.8rem; color:#6b7280;">Partner</div>
+      </div>
+    </div>
+    <p style="font-size:0.9rem; color:var(--muted);">North–South are one team; East–West are the other. Your partner is the player opposite you.</p>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <h2>2. The deal</h2>
+    <ul class="clean-list">
+      <li>The deck is shuffled and dealt <strong>clockwise</strong>, one card at a time, starting with the player on the dealer's left.</li>
+      <li>Each player ends with <strong>13 cards</strong>.</li>
+      <li>The <strong>dealer</strong> is marked on the board (or rotates: N, E, S, W, N, …).</li>
+      <li>Each player sorts their hand by suit — spades, hearts, diamonds, clubs — and counts their HCP.</li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <h2>3. The auction (bidding)</h2>
+    <p style="margin-top:0;">The <strong>dealer bids first</strong>. Bidding then proceeds <strong>clockwise</strong> until the auction ends.</p>
+    <ul class="clean-list">
+      <li>Each player may <strong>Pass</strong>, make a <strong>bid</strong> (level 1–7 plus a strain), or <strong>Double</strong> / <strong>Redouble</strong> an opponent's bid.</li>
+      <li>A new bid must be <strong>higher than the last bid</strong> — either a higher level, or the same level in a higher-ranking strain.</li>
+      <li>Strain ranking (lowest to highest): <strong>♣ ♦ ♥ ♠ NT</strong>.</li>
+      <li>The auction ends when there are <strong>three consecutive passes</strong> after a bid.</li>
+      <li>If all four players pass without a bid, the hand is <strong>passed out</strong> and redealt.</li>
+    </ul>
+
+    <div class="worked-example">
+      <h3>Worked mini-auction</h3>
+      <div class="we-hand" style="font-size:0.95rem; line-height:1.8;">
+        Dealer: South<br>
+        South: <strong>1NT</strong> &nbsp; West: Pass &nbsp; North: <strong>3NT</strong> &nbsp; East: Pass<br>
+        South: Pass &nbsp; West: Pass &nbsp; → <em>auction ends</em>
+      </div>
+      <div class="we-step"><strong>Final contract:</strong> 3NT by South.</div>
+      <div class="we-step"><strong>Three passes in a row</strong> after North's 3NT end the auction. South's final Pass is the third pass.</div>
+      <div class="we-answer">South must make <strong>9 tricks</strong> in Notrumps.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <h2>4. Declarer and dummy</h2>
+    <p style="margin-top:0;">Once the auction ends, one partnership <strong>won the contract</strong> — that's the <strong>declaring side</strong>. The other side is <strong>defending</strong>.</p>
+    <ul class="clean-list">
+      <li><strong>Declarer</strong> = the first player on the declaring side to have <em>named the final strain</em> (the suit or NT) during the auction.</li>
+      <li><strong>Dummy</strong> = declarer's partner. Dummy's hand is laid <strong>face-up</strong> on the table after the opening lead, and declarer plays both hands.</li>
+      <li>The <strong>opening lead</strong> is made by the player to declarer's <strong>left</strong>. The opening lead is made before dummy goes down.</li>
+    </ul>
+
+    <div class="worked-example">
+      <h3>Who is declarer here?</h3>
+      <div class="we-hand" style="font-size:0.95rem; line-height:1.8;">
+        South: <strong>1♥</strong> &nbsp; West: Pass &nbsp; North: <strong>3♥</strong> &nbsp; East: Pass<br>
+        South: <strong>4♥</strong> &nbsp; West: Pass &nbsp; North: Pass &nbsp; East: Pass
+      </div>
+      <div class="we-step">Final contract: <strong>4♥</strong>. First player on the declaring side to name <em>hearts</em> = <strong>South</strong>.</div>
+      <div class="we-step">So <strong>South is declarer</strong>, <strong>North is dummy</strong>, and <strong>West makes the opening lead</strong> (West is to South's left).</div>
+      <div class="we-answer">South must make <strong>10 tricks</strong> in hearts.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <h2>5. Playing the hand</h2>
+    <ul class="clean-list">
+      <li>The opening leader (defender to declarer's left) plays the first card.</li>
+      <li>Dummy's hand is laid face-up. Declarer plays dummy's cards; dummy stays silent.</li>
+      <li>Players must <strong>follow suit</strong> if they can. If they can't follow suit, they may play <strong>any card</strong> — including a trump (a <strong>ruff</strong>) or discard.</li>
+      <li>The highest card in the <strong>led suit</strong> wins the trick — <em>unless</em> a trump is played, in which case the <strong>highest trump</strong> wins.</li>
+      <li>The winner of a trick <strong>leads to the next trick</strong>.</li>
+      <li>There are 13 tricks in a hand. After 13 tricks, the hand is scored.</li>
+    </ul>
+
+    <div class="edu-note">
+      <strong>Ruffing:</strong> If you're void in the suit led, you can play a trump and win the trick — even if your card is small. That's why suit contracts are so powerful with uneven shapes.
+    </div>
+
+    <div class="edu-note" style="background:#fef3c7; border-left-color:#f59e0b; color:#92400e;">
+      <strong>Revoke:</strong> Failing to follow suit when you <em>can</em> follow suit is a <strong>revoke</strong> — a serious infraction. If you're unsure whether you hold the suit, ask before playing.
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <h2>6. Contract targets — how many tricks you need</h2>
+    <p style="margin-top:0;">The <strong>level</strong> of the contract tells you how many tricks the declaring side must take. Add 6 to the level:</p>
+    <table class="length-table">
+      <thead>
+        <tr><th>Contract level</th><th>Tricks needed</th><th>Common examples</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1-level</strong> (1♣…1NT)</td><td class="pts">7</td><td>1NT, 1♥</td></tr>
+        <tr><td><strong>2-level</strong></td><td class="pts">8</td><td>2♥, 2NT</td></tr>
+        <tr><td><strong>3-level</strong></td><td class="pts">9</td><td><strong>3NT</strong> (the classic game)</td></tr>
+        <tr><td><strong>4-level</strong></td><td class="pts">10</td><td><strong>4♥, 4♠</strong> (game in a major)</td></tr>
+        <tr><td><strong>5-level</strong></td><td class="pts">11</td><td>5♣, 5♦ (game in a minor)</td></tr>
+        <tr><td><strong>6-level (small slam)</strong></td><td class="pts">12</td><td>6♥, 6NT</td></tr>
+        <tr><td><strong>7-level (grand slam)</strong></td><td class="pts">13</td><td>7♠, 7NT — every trick</td></tr>
+      </tbody>
+    </table>
+    <div class="edu-note">
+      <strong>Why 25 HCP matters:</strong> 3NT needs 9 tricks, which is roughly a 50% chance with 25 combined HCP. That's why "25 HCP for game" is the guideline — and why 3NT is the most common game contract.
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <h2>7. Scoring — the short version</h2>
+    <p style="margin-top:0;">You don't need to memorise the whole score table to play. You need to know three things:</p>
+    <ul class="clean-list">
+      <li><strong>Making your contract</strong> = points. Each trick over the required number is an <strong>overtrick</strong> (small bonus).</li>
+      <li><strong>Going down</strong> = points to the opponents for each undertrick, and more if you were <strong>vulnerable</strong> or <strong>doubled</strong>.</li>
+      <li><strong>Game bonus</strong> = the big prize for making 3NT (9 tricks), 4♥/4♠ (10 tricks), or 5♣/5♦ (11 tricks).</li>
+    </ul>
+
+    <table class="length-table">
+      <thead>
+        <tr><th>Result</th><th>Non-vulnerable</th><th>Vulnerable</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>3NT exactly (9 tricks)</td><td class="pts">+400</td><td class="pts">+600</td></tr>
+        <tr><td>4♥ / 4♠ exactly (10 tricks)</td><td class="pts">+420</td><td class="pts">+620</td></tr>
+        <tr><td>5♣ / 5♦ exactly (11 tricks)</td><td class="pts">+400</td><td class="pts">+600</td></tr>
+        <tr><td>Small slam (6-level, 12 tricks)</td><td class="pts">+920 to +980</td><td class="pts">+1430 to +1520</td></tr>
+        <tr><td>Partscore (e.g. 1NT +1 = 8 tricks)</td><td class="pts">+120</td><td class="pts">+120</td></tr>
+        <tr><td>Down one (undoubled)</td><td class="pts">−50</td><td class="pts">−100</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:0.86rem; color:var(--muted);">Numbers are approximate — exact scoring depends on the contract, overtricks, doubles and vulnerability. The point is: <strong>game contracts are worth a big bonus</strong>, which is why bidding reaches for them.</p>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <h2>8. A worked first hand (1NT contract)</h2>
+    <p style="margin-top:0;">Let's walk through a simple contract end to end.</p>
+    <div class="worked-example">
+      <h3>The auction</h3>
+      <div class="we-hand" style="font-size:0.95rem; line-height:1.8;">
+        South (dealer) opens <strong>1NT</strong> (15–17, balanced).<br>
+        West passes. North bids <strong>3NT</strong> (10+ HCP, no 4-card major).<br>
+        East passes. South passes. West passes.
+      </div>
+      <div class="we-step"><strong>Declarer:</strong> South (first to name NT on the declaring side — South bid 1NT first).</div>
+      <div class="we-step"><strong>Dummy:</strong> North. North's hand goes face-up after the opening lead.</div>
+      <div class="we-step"><strong>Opening lead:</strong> West, because West is to South's left.</div>
+    </div>
+    <div class="worked-example">
+      <h3>The play</h3>
+      <div class="we-step"><strong>Trick 1:</strong> West leads a small Spade. North (dummy) plays. East plays. South plays. Highest Spade wins — say, South's A♠.</div>
+      <div class="we-step"><strong>Trick 2:</strong> South won, so South leads. South plays K♦. West, North, East follow suit. K♦ wins.</div>
+      <div class="we-step"><strong>Trick 3:</strong> South leads again. Continues establishing winners.</div>
+      <div class="we-step"><strong>Tricks 4–13:</strong> Alternating leads and defence. Declarer tries to take 9 tricks; defenders try to take 5.</div>
+      <div class="we-answer">If South makes <strong>9+ tricks</strong>, 3NT is made and the declaring side scores the game bonus (e.g. +600 if vulnerable). If South takes only 8, 3NT is <strong>down one</strong> — defenders score 50 (non-vul) or 100 (vul).</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <h2>9. The vocabulary you'll hear at the table</h2>
+    <div class="glossary-list">
+      <div class="glossary-item">
+        <div class="gi-term">Declarer</div>
+        <div class="gi-def">The player who plays both their own hand and dummy's. First player on the declaring side to name the final strain.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Dummy</div>
+        <div class="gi-def">Declarer's partner. Their hand is placed face-up on the table after the opening lead and declarer plays it.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Opening lead</div>
+        <div class="gi-def">The very first card played in the hand, by the defender to declarer's left.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Trick</div>
+        <div class="gi-def">Four cards, one from each player. Highest card in the led suit wins (or highest trump, if any). 13 tricks in a hand.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Follow suit</div>
+        <div class="gi-def">Play a card of the suit led if you have one. If not, you may play any card.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Ruff</div>
+        <div class="gi-def">Play a trump when you can't follow the led suit, winning the trick with a small trump.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Revoke</div>
+        <div class="gi-def">Failing to follow suit when you can. A serious infraction, usually penalised.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Finesse</div>
+        <div class="gi-def">A play that tries to make a high card (like a Queen) win by hoping a missing higher card sits on your left.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Overtrick</div>
+        <div class="gi-def">A trick taken beyond the contract level. Small bonus.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Undertrick / Down</div>
+        <div class="gi-def">Failing to make the contract. Penalty points to the opponents for each trick short.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Contract</div>
+        <div class="gi-def">The final bid (level + strain), which the declaring side must make.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Declaring side</div>
+        <div class="gi-def">The partnership that won the auction (the side that made the final contract).</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Defenders</div>
+        <div class="gi-def">The other partnership. They try to stop the declaring side from making the contract.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="gi-term">Passed out</div>
+        <div class="gi-def">All four players passed without a bid. The hand is redealt.</div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((err) => {
+      console.log('Service worker registration failed:', err);
+    });
+  });
+}
+
+const SUITS = ['S', 'H', 'D', 'C'];
+const RANKS = ['A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2'];
+const HCP_MAP = { 'A': 4, 'K': 3, 'Q': 2, 'J': 1 };
+const SUIT_NAMES = { S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
+const SUIT_SYMBOLS = { S: '♠', H: '♥', D: '♦', C: '♣' };
+
+function buildDeck() {
+  const deck = [];
+  for (const s of SUITS) {
+    for (const r of RANKS) {
+      deck.push({ suit: s, rank: r, val: RANKS.indexOf(r) });
+    }
+  }
+  return deck;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function calcHcp(cards) {
+  return cards.reduce((sum, c) => sum + (HCP_MAP[c.rank] || 0), 0);
+}
+
+function formatHand(cards) {
+  const grouped = { S: [], H: [], D: [], C: [] };
+  for (const c of cards) grouped[c.suit].push(c);
+  for (const s of SUITS) grouped[s].sort((a, b) => a.val - b.val);
+  return {
+    S: grouped.S.map(c => c.rank).join(' ') || '—',
+    H: grouped.H.map(c => c.rank).join(' ') || '—',
+    D: grouped.D.map(c => c.rank).join(' ') || '—',
+    C: grouped.C.map(c => c.rank).join(' ') || '—',
+    counts: {
+      S: grouped.S.length,
+      H: grouped.H.length,
+      D: grouped.D.length,
+      C: grouped.C.length
+    },
+    grouped
+  };
+}
+
+function isBalanced(counts) {
+  const lens = Object.values(counts).sort((a, b) => b - a);
+  const str = lens.join('-');
+  return str === '4-3-3-3' || str === '4-4-3-2' || str === '5-3-3-2';
+}
+
+function classifyShape(counts) {
+  const lens = Object.values(counts).sort((a, b) => b - a);
+  const str = lens.join('-');
+  if (str === '4-3-3-3' || str === '4-4-3-2' || str === '5-3-3-2') return 'balanced';
+  if (str === '5-4-2-2' || str === '6-3-2-2') return 'semi-balanced';
+  if (lens[3] <= 1) return 'unbalanced';
+  if (lens[0] >= 5 && lens[1] >= 5) return 'unbalanced';
+  if (lens[0] >= 6) return 'unbalanced';
+  return 'semi-balanced';
+}
+
+function shapeDescription(counts) {
+  const cls = classifyShape(counts);
+  if (cls === 'balanced') return 'Balanced — qualifies for 1NT';
+  if (cls === 'semi-balanced') return 'Semi-balanced — suit-oriented, not 1NT';
+  return 'Unbalanced — suit-oriented, count distribution points when supporting';
+}
+
+function hasTopHonours(suitCards, minTop3, minTop5) {
+  const top3 = suitCards.filter(c => ['A', 'K', 'Q'].includes(c.rank)).length;
+  const top5 = suitCards.filter(c => ['A', 'K', 'Q', 'J', '10'].includes(c.rank)).length;
+  return top3 >= minTop3 || top5 >= minTop5;
+}
+
+function formatBidHtml(bid) {
+  if (!bid || bid === 'Pass' || bid === '?' || bid === 'Gave Up' || bid === '—') return bid;
+  return bid
+    .replace('S', '&#9824;')
+    .replace('H', '&#9829;')
+    .replace('D', '&#9830;')
+    .replace('C', '&#9827;');
+}
+
+function generateHand(predicate) {
+  for (let attempt = 0; attempt < 15000; attempt++) {
+    const deck = shuffle(buildDeck());
+    const hand = deck.slice(0, 13);
+    const hcp = calcHcp(hand);
+    const fmt = formatHand(hand);
+    if (predicate(hand, hcp, fmt)) {
+      return { cards: hand, hcp, fmt };
+    }
+  }
+  return null;
+}
+
+function buildShapePanel(hand) {
+  const counts = hand.fmt.counts;
+  const cls = classifyShape(counts);
+  const label = cls === 'balanced' ? 'Balanced' : cls === 'semi-balanced' ? 'Semi-Balanced' : 'Unbalanced';
+  const badgeCls = cls === 'balanced' ? 'shape-balanced' : cls === 'semi-balanced' ? 'shape-semibalanced' : 'shape-unbalanced';
+  const maxCount = Math.max(...Object.values(counts));
+
+  let html = `<div class="sp-title">Shape analysis <span class="shape-badge ${badgeCls}">${label}</span></div>`;
+  html += `<div class="shape-visual">`;
+  for (const s of SUITS) {
+    const c = counts[s];
+    const pct = Math.max(8, Math.round((c / maxCount) * 100));
+    html += `<div class="shape-bar-wrap">`;
+    html += `<div class="shape-bar-count">${c}</div>`;
+    html += `<div class="shape-bar ${cls}" style="height:${pct}%;"></div>`;
+    html += `<div class="shape-bar-label">${SUIT_SYMBOLS[s]}</div>`;
+    html += `</div>`;
+  }
+  html += `</div>`;
+  const shapeStr = Object.values(counts).sort((a, b) => b - a).join('-');
+  html += `<div class="sp-row"><span>Shape (longest first)</span><span>${shapeStr}</span></div>`;
+  html += `<div class="sp-row"><span>Classification</span><span>${label}</span></div>`;
+  html += `<div class="sp-row"><span>1NT candidate?</span><span>${cls === 'balanced' ? 'Yes (if 15–17 HCP)' : 'No — open a suit'}</span></div>`;
+  return html;
+}
+
+function buildHcpBreakdown(hand) {
+  const hcp = hand.hcp;
+  const counts = hand.fmt.counts;
+  const honourLines = [];
+  for (const s of SUITS) {
+    const suited = hand.fmt.grouped[s];
+    const honours = suited.filter(c => ['A','K','Q','J'].includes(c.rank));
+    if (honours.length) {
+      const pts = honours.reduce((sum, c) => sum + HCP_MAP[c.rank], 0);
+      honourLines.push(`${honours.map(c => c.rank).join(' ')}${SUIT_SYMBOLS[s]} = ${pts}`);
+    }
+  }
+  const longestCount = Math.max(...Object.values(counts));
+  const lengthPts = Math.max(0, longestCount - 4);
+  const longestSuits = SUITS.filter(s => counts[s] === longestCount);
+  const longestNames = longestSuits.map(s => SUIT_NAMES[s]).join(' / ');
+
+  let html = `<strong>Your HCP breakdown:</strong><br>`;
+  html += honourLines.length ? honourLines.map(l => `<div class="calc-line">${l}</div>`).join('') : '<div class="calc-line">No honour cards.</div>';
+  html += `<div class="calc-line"><strong>HCP total = ${hcp}</strong></div>`;
+  html += `<hr style="border:none;border-top:1px solid #86efac;margin:0.4rem 0;">`;
+  html += `<strong>Length points:</strong><br>`;
+  html += `<div class="calc-line">Longest suit: ${longestNames} (${longestCount} cards)</div>`;
+  html += `<div class="calc-line">${longestCount} cards → +${lengthPts} length point${lengthPts === 1 ? '' : 's'}</div>`;
+  html += `<div class="calc-line"><strong>HCP + length = ${hcp + lengthPts}</strong></div>`;
+  return html;
+}
+
+function buildGuidedSteps(hand) {
+  const counts = hand.fmt.counts;
+  const lens = Object.values(counts).sort((a, b) => b - a);
+  const longest = Math.max(...Object.values(counts));
+  const lengthPts = Math.max(0, longest - 4);
+  const shapeStr = Object.values(counts).join('-');
+  const rule20 = hand.hcp + lens[0] + lens[1];
+  const cls = classifyShape(counts);
+  const clsLabel = cls === 'balanced' ? 'Balanced' : cls === 'semi-balanced' ? 'Semi-Balanced' : 'Unbalanced';
+
+  let html = `<div class="gs-title">Let's work through it step by step (SAYC)</div>`;
+  html += `<div class="gs-row"><span>1. Count HCP</span><span>${hand.hcp} HCP</span></div>`;
+  html += `<div class="gs-row"><span>2. Check shape</span><span>${shapeStr} (${clsLabel})</span></div>`;
+  html += `<div class="gs-row"><span>3. 5-card major?</span><span>${counts.S >= 5 ? 'Yes — ' + counts.S + ' Spades' : counts.H >= 5 ? 'Yes — ' + counts.H + ' Hearts' : 'No'}</span></div>`;
+  html += `<div class="gs-row"><span>4. Rule of 20 check</span><span>${hand.hcp} + ${lens[0]} + ${lens[1]} = ${rule20}</span></div>`;
+  html += `<div class="gs-row"><span>5. HCP + length</span><span>${hand.hcp + lengthPts}</span></div>`;
+  return html;
+}
+
+/* ============================================================
+   SAYC SCENARIO DATA
+   ============================================================ */
+const SCENARIOS = [
+  /* ---- OPENING: 1NT 15–17 balanced ---- */
+  {
+    category: 'open',
+    label: 'Opening Bid (1st Seat)',
+    dealer: 'South',
+    vul: 'none',
+    auction: ['?', '', '', ''],
+    minBidIndex: 0,
+    partnerNote: 'You are the dealer in 1st seat. SAYC uses a Strong 1NT (15–17 HCP).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 15 && hcp <= 17 && isBalanced(fmt.counts)
+      );
+      return {
+        hand: h,
+        answer: '1NT',
+        hint: `Count your HCP (${h.hcp}) and check your shape (${Object.values(h.fmt.counts).join('-')}). Balanced 15–17 = Strong 1NT in SAYC.`,
+        why: `Open <strong>1NT</strong>. SAYC uses a <strong>Strong 1NT (15–17 HCP)</strong> on balanced hands (4-3-3-3, 4-4-3-2, 5-3-3-2). This describes your shape and exact range in one bid.`,
+        whyNot: `Why not open a suit? With a balanced 15–17 you can describe everything in one bid by opening 1NT. Opening a suit risks partner passing with a weak hand and you'd have to rebid 1NT/2NT anyway (now showing a different range).`,
+        nextStep: `Partner will Pass with 0–7 HCP, invite with 2NT (8–9), use Stayman (2♣) with a 4-card major, transfer with a 5-card major, or bid game with 10+ HCP.`
+      };
+    }
+  },
+  /* ---- OPENING: 1M with 5-card major ---- */
+  {
+    category: 'open',
+    label: 'Opening Bid (5-card Major)',
+    dealer: 'South',
+    vul: 'none',
+    auction: ['?', '', '', ''],
+    minBidIndex: 0,
+    partnerNote: 'You are the dealer in 1st seat. SAYC uses 5-card majors.',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 12 && hcp <= 21 && fmt.counts.H >= 5 && fmt.counts.H >= fmt.counts.S
+      );
+      return {
+        hand: h,
+        answer: '1H',
+        hint: `You have ${h.hcp} HCP and a 5-card Heart suit. In SAYC, majors are 5+ cards. Open 1♥.`,
+        why: `Open <strong>1&hearts;</strong>. SAYC uses <strong>5-card majors</strong> — with 12–21 HCP and 5+ Hearts, you open 1♥.`,
+        whyNot: `Why not 1NT? Only if balanced with 15–17. Why not 1♠? You don't have 5 Spades.`,
+        nextStep: `Partner will respond based on their hand: pass with <6, 1NT with 6–10 no fit, 2♥ with 6–10 and 3+ Hearts, 2/1 game forcing with 10+, or jump to 3♥ (limit raise, 10–12).`
+      };
+    }
+  },
+  /* ---- OPENING: 1S with 5-card Spades ---- */
+  {
+    category: 'open',
+    label: 'Opening Bid (5-card Major)',
+    dealer: 'South',
+    vul: 'none',
+    auction: ['?', '', '', ''],
+    minBidIndex: 0,
+    partnerNote: 'You are the dealer in 1st seat. SAYC uses 5-card majors.',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 12 && hcp <= 21 && fmt.counts.S >= 5 && fmt.counts.S >= fmt.counts.H
+      );
+      return {
+        hand: h,
+        answer: '1S',
+        hint: `You have ${h.hcp} HCP and a 5-card Spade suit. Open 1♠.`,
+        why: `Open <strong>1&spades;</strong>. SAYC uses <strong>5-card majors</strong>. With 12–21 HCP and 5+ Spades, open 1♠.`,
+        whyNot: `Why not 1♥? You don't have 5 Hearts. Why not 1NT? Only if balanced with 15–17.`,
+        nextStep: `Partner will respond: pass <6, 1NT 6–10 no fit, 2♠ 6–10 and 3+ Spades, 2/1 game forcing with 10+, or 3♠ limit raise (10–12).`
+      };
+    }
+  },
+  /* ---- OPENING: 1D with 4-4 minors (open 1D) ---- */
+  {
+    category: 'open',
+    label: 'Opening Bid (Minors)',
+    dealer: 'South',
+    vul: 'none',
+    auction: ['?', '', '', ''],
+    minBidIndex: 0,
+    partnerNote: 'You are the dealer in 1st seat. SAYC opens 1♦ with 4-4 in the minors.',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 12 && hcp <= 21 && fmt.counts.D >= 4 && fmt.counts.C >= 4 &&
+        fmt.counts.S < 5 && fmt.counts.H < 5 && fmt.counts.D === fmt.counts.C
+      );
+      return {
+        hand: h,
+        answer: '1D',
+        hint: `You have ${h.hcp} HCP with 4-4 in the minors and no 5-card major. In SAYC, open 1♦ with 4-4 minors.`,
+        why: `Open <strong>1&diams;</strong>. SAYC opens <strong>1♦</strong> with 4-4 in the minors (not 1♣), so that a 1♦ opening promises at least 4 Diamonds.`,
+        whyNot: `Why not 1♣? With 4-4 in the minors, SAYC prefers 1♦ to keep 1♣ for hands with 3+ Clubs (or 5+). Why not 1NT? Only if balanced with 15–17.`,
+        nextStep: `Partner will respond based on their hand: pass with <6, bid a major at the 1-level (4+ cards), raise Diamonds with 4+ support, or bid 1NT.`
+      };
+    }
+  },
+  /* ---- OPENING: 2C 22+ ---- */
+  {
+    category: 'open',
+    label: 'Opening Bid (2♣)',
+    dealer: 'South',
+    vul: 'none',
+    auction: ['?', '', '', ''],
+    minBidIndex: 0,
+    partnerNote: 'You are the dealer in 1st seat. 2♣ is artificial and game forcing.',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 22 && hcp <= 25
+      );
+      return {
+        hand: h,
+        answer: '2C',
+        hint: `You have ${h.hcp} HCP! What is the artificial game-forcing opening in SAYC?`,
+        why: `Open <strong>2&clubs;</strong>. In SAYC, <strong>2♣</strong> is the strongest artificial opening, showing <strong>22+ HCP</strong> (or 9+ playing tricks). It is game-forcing — partner cannot pass below game.`,
+        whyNot: `Why not 1♠ or 2NT? A 1-level suit opening risks partner passing with a weak hand and you'd miss game. 2NT shows 20–21 balanced — you have 22+. 2♣ is the only forcing opening that keeps the auction alive.`,
+        nextStep: `Partner will bid <strong>2♦</strong> (waiting, 0–7 HCP). You then describe your hand — typically rebidding your long suit or 2NT/3NT depending on shape.`
+      };
+    }
+  },
+  /* ---- OPENING: 2NT 20–21 ---- */
+  {
+    category: 'open',
+    label: 'Opening Bid (2NT)',
+    dealer: 'South',
+    vul: 'none',
+    auction: ['?', '', '', ''],
+    minBidIndex: 0,
+    partnerNote: 'You are the dealer in 1st seat. SAYC 2NT is 20–21 balanced.',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 20 && hcp <= 21 && isBalanced(fmt.counts)
+      );
+      return {
+        hand: h,
+        answer: '2NT',
+        hint: `You have ${h.hcp} HCP and a balanced shape. Open 2NT (20–21).`,
+        why: `Open <strong>2NT</strong>. SAYC 2NT shows <strong>20–21 HCP</strong> balanced.`,
+        whyNot: `Why not 1NT? 1NT is 15–17. Why not 2♣? 2♣ is 22+ artificial. So 2NT is exactly right.`,
+        nextStep: `Partner will use Stayman (3♣) with a 4-card major, transfer with a 5-card major, or bid 3NT/4M directly with game-going values.`
+      };
+    }
+  },
+  /* ---- OPENING: Weak Two ---- */
+  {
+    category: 'open',
+    label: 'Opening Bid (Weak Two)',
+    dealer: 'South',
+    vul: 'none',
+    auction: ['?', '', '', ''],
+    minBidIndex: 0,
+    partnerNote: 'You are the dealer in 1st seat.',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 5 && hcp <= 10 && fmt.counts.H === 6 && fmt.counts.S <= 3 &&
+        hasTopHonours(fmt.grouped.H, 2, 3)
+      );
+      return {
+        hand: h,
+        answer: '2H',
+        hint: `You have ${h.hcp} HCP and a strong 6-card Heart suit. Open a Weak Two.`,
+        why: `Open <strong>2&hearts; (Weak Two)</strong>. SAYC Weak Twos show <strong>5–10 HCP</strong> and a good <strong>6-card suit</strong> (2 of top 3 or 3 of top 5 honours).`,
+        whyNot: `Why not 1♥? That would show 12–21 HCP — you only have ${h.hcp}. Why not Pass? With a good 6-card suit and 5–10 HCP, a Weak Two puts pressure on the opponents.`,
+        nextStep: `Partner will Pass with a weak hand, raise to 3♥ (pre-emptive), bid 2NT (Feature Ask) with 14+, or bid 4♥ with a fit and game values.`
+      };
+    }
+  },
+  /* ---- RESPONDING to 1H: simple raise ---- */
+  {
+    category: 'resp_suit',
+    label: 'Responding to 1-of-a-Suit',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1H', 'Pass', '?', ''],
+    minBidIndex: 3,
+    partnerNote: 'Partner (North) opened 1♥ (12–21 HCP, 5+ Hearts in SAYC).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 6 && hcp <= 10 && fmt.counts.H >= 3 && fmt.counts.S <= 4
+      );
+      return {
+        hand: h,
+        answer: '2H',
+        hint: `You have ${h.hcp} HCP and 3+ Heart support (8-card fit). Raise to 2♥.`,
+        why: `Bid <strong>2&hearts;</strong>. Partner promised 5+ Hearts, so your 3+ Hearts give an <strong>8-card major fit</strong>. With <strong>6–10 HCP</strong>, make a simple single raise to 2&hearts;.`,
+        whyNot: `Why not 1NT? You have an 8-card major fit — show it. Why not 3♥? That shows 10–12 HCP (limit raise), and you only have ${h.hcp}.`,
+        nextStep: `Partner will Pass with a minimum (12–13 HCP) or bid 4♥ with 14+ HCP and game ambitions.`
+      };
+    }
+  },
+  /* ---- RESPONDING to 1H: limit raise ---- */
+  {
+    category: 'resp_suit',
+    label: 'Responding to 1-of-a-Suit',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1H', 'Pass', '?', ''],
+    minBidIndex: 3,
+    partnerNote: 'Partner (North) opened 1♥ (12–21 HCP, 5+ Hearts in SAYC).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 10 && hcp <= 12 && fmt.counts.H >= 3 && fmt.counts.S <= 3
+      );
+      return {
+        hand: h,
+        answer: '3H',
+        hint: `You have ${h.hcp} HCP (invitational) and 3+ Heart support. Limit raise!`,
+        why: `Bid <strong>3&hearts; (Limit Raise)</strong>. With <strong>10–12 HCP</strong> and 3+ card support, jumping to 3♥ invites game. Partner will pass with a minimum (12–13) or bid 4♥ with 14+.`,
+        whyNot: `Why not 2♥? That shows only 6–10 HCP and partner will pass with 14, missing game. Why not 4♥? That shows 13+, and you're not quite there.`,
+        nextStep: `Partner will Pass with 12–13 HCP or bid 4♥ with 14+ HCP.`
+      };
+    }
+  },
+  /* ---- RESPONDING to 1D: 1S new suit ---- */
+  {
+    category: 'resp_suit',
+    label: 'Responding to 1-of-a-Suit',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1D', 'Pass', '?', ''],
+    minBidIndex: 2,
+    partnerNote: 'Partner (North) opened 1♦ (12–21 HCP, 3+ Diamonds in SAYC).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 6 && hcp <= 9 && fmt.counts.S >= 4 && fmt.counts.H <= 3 && fmt.counts.D <= 3
+      );
+      return {
+        hand: h,
+        answer: '1S',
+        hint: `You have ${h.hcp} HCP and a 4-card Spade suit. Bid 1♠.`,
+        why: `Bid <strong>1&spades;</strong>. With <strong>6+ HCP</strong>, bid a 4-card major at the 1-level before considering 1NT. Searching for a 4-4 major fit is top priority.`,
+        whyNot: `Why not 1NT? Bidding 1NT would deny a 4-card major you can show at the 1-level. Always look for the major fit first.`,
+        nextStep: `Partner will rebid their Diamonds, raise Spades, or bid 1NT/2♣ depending on shape and strength.`
+      };
+    }
+  },
+  /* ---- RESPONDING to 1S: 1NT (no fit, <10) ---- */
+  {
+    category: 'resp_suit',
+    label: 'Responding to 1-of-a-Suit',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1S', 'Pass', '?', ''],
+    minBidIndex: 4,
+    partnerNote: 'Partner (North) opened 1♠ (12–21 HCP, 5+ Spades in SAYC).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 6 && hcp <= 10 && fmt.counts.S <= 2 && fmt.counts.H >= 4 && fmt.counts.C >= 4
+      );
+      return {
+        hand: h,
+        answer: '1NT',
+        hint: `You have ${h.hcp} HCP (6–10) and no Spade support. Bid 1NT.`,
+        why: `Bid <strong>1NT</strong>. In SAYC, 1NT over 1-of-a-suit shows <strong>6–10 HCP</strong>, denies a fit, and denies a 4-card suit biddable at the 1-level.`,
+        whyNot: `Why not 2♥? A 2-level new suit in SAYC is <strong>game forcing</strong> (10+ HCP). You only have ${h.hcp}. Bidding 2♥ would overstate your hand.`,
+        nextStep: `Partner will rebid their Spades, bid a new suit, or raise 1NT to 2NT/3NT depending on their strength.`
+      };
+    }
+  },
+  /* ---- RESPONDING to 1H: 2/1 game forcing ---- */
+  {
+    category: 'resp_suit',
+    label: 'Responding to 1-of-a-Suit (2/1)',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1H', 'Pass', '?', ''],
+    minBidIndex: 3,
+    partnerNote: 'Partner (North) opened 1♥ (12–21 HCP, 5+ Hearts in SAYC).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 12 && hcp <= 15 && fmt.counts.S <= 3 && fmt.counts.H <= 2 && fmt.counts.C >= 5
+      );
+      return {
+        hand: h,
+        answer: '2C',
+        hint: `You have ${h.hcp} HCP and a 5-card Club suit. A 2-level new suit in SAYC is game forcing.`,
+        why: `Bid <strong>2&clubs;</strong>. In SAYC, a <strong>2/1 response</strong> (e.g. 1♥–2♣) is <strong>game forcing</strong> — showing 10+ HCP and 4+ cards. Partner cannot pass below game.`,
+        whyNot: `Why not 1NT? 1NT shows 6–10 HCP and is not forcing. With ${h.hcp} HCP and a 5-card suit, 2♣ is much stronger and forcing. Why not 2♥? You only have ${h.fmt.counts.H} Hearts.`,
+        nextStep: `The auction is game forcing. Partner will rebid their Hearts, raise Clubs, or bid 2NT/3NT depending on shape. You will keep bidding until game is reached.`
+      };
+    }
+  },
+  /* ---- RESPONDING to 1NT: Stayman ---- */
+  {
+    category: 'resp_1nt',
+    label: 'Responding to Strong 1NT (15–17)',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1NT', 'Pass', '?', ''],
+    minBidIndex: 5,
+    partnerNote: 'Partner (North) opened a Strong 1NT (15–17 HCP, balanced).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 8 && hcp <= 12 && fmt.counts.H === 4 && fmt.counts.S <= 4
+      );
+      return {
+        hand: h,
+        answer: '2C',
+        hint: `Partner has 15–17 HCP and you have ${h.hcp} HCP with a 4-card major. Use Stayman.`,
+        why: `Bid <strong>2&clubs; (Stayman)</strong>. With <strong>8+ HCP</strong> and at least one <strong>4-card major</strong>, use Stayman to ask partner if they hold a 4-card major. If partner bids 2♥, you have an 8-card fit.`,
+        whyNot: `Why not 3NT directly? You might have a 4-4 Heart fit that scores better than 3NT. Stayman costs nothing and finds the fit. Why not 2NT? That shows 8–9 balanced with no 4-card major — you have one to look for.`,
+        nextStep: `Partner will bid 2♦ (no 4-card major), 2♥ (4+ Hearts), or 2♠ (4+ Spades). You then raise to game or invite based on the fit.`
+      };
+    }
+  },
+  /* ---- RESPONDING to 1NT: Transfer ---- */
+  {
+    category: 'resp_1nt',
+    label: 'Responding to Strong 1NT (15–17)',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1NT', 'Pass', '?', ''],
+    minBidIndex: 5,
+    partnerNote: 'Partner (North) opened a Strong 1NT (15–17 HCP, balanced).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 0 && hcp <= 7 && fmt.counts.H >= 5 && fmt.counts.S <= 3
+      );
+      return {
+        hand: h,
+        answer: '2D',
+        hint: `You have a weak hand (${h.hcp} HCP) with a 5+ card Heart suit. Transfer to Hearts.`,
+        why: `Bid <strong>2&diams; (Jacoby Transfer to Hearts)</strong>. Transfers work with <strong>0+ HCP</strong> whenever you have a 5+ card major. Partner is forced to bid 2♥, and you Pass.`,
+        whyNot: `Why not Pass? If you Pass 1NT with a 5-card major and a weak hand, you'll likely play in 1NT when 2♥ is much safer (and the stronger hand becomes dummy). Why not 2♥ directly? That's a transfer too — bidding 2♦ lets partner declare.`,
+        nextStep: `Partner is forced to bid <strong>2♥</strong>. You then Pass (0–7 HCP), or with 8–9 bid 2NT (5 cards) / 3♥ (6+ cards), or with 10+ bid 3NT / 4♥.`
+      };
+    }
+  },
+  /* ---- RESPONDING to 1NT: quantitative invite ---- */
+  {
+    category: 'resp_1nt',
+    label: 'Responding to Strong 1NT (15–17)',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1NT', 'Pass', '?', ''],
+    minBidIndex: 5,
+    partnerNote: 'Partner (North) opened a Strong 1NT (15–17 HCP, balanced).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 8 && hcp <= 9 && isBalanced(fmt.counts) && fmt.counts.H <= 3 && fmt.counts.S <= 3
+      );
+      return {
+        hand: h,
+        answer: '2NT',
+        hint: `Partner has 15–17 HCP and you have ${h.hcp} HCP with no 4-card major. Invite 3NT with 2NT.`,
+        why: `Bid <strong>2NT</strong>. With a Strong 1NT (15–17), <strong>8–9 HCP</strong> balanced with no 4-card major is a quantitative invitation. Partner will pass with 15 or bid 3NT with 17.`,
+        whyNot: `Why not 3NT? With only ${h.hcp} HCP, if partner has 15 you're in 3NT with 23–24 HCP — below the 25 HCP guideline. 2NT invites and lets partner decide.`,
+        nextStep: `Partner will Pass with 15 HCP or bid <strong>3NT</strong> with 17 HCP. (With 16, partner might bid 3NT or Pass — it's close.)`
+      };
+    }
+  },
+  /* ---- RESPONDING to 1NT: 3NT game ---- */
+  {
+    category: 'resp_1nt',
+    label: 'Responding to Strong 1NT (15–17)',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1NT', 'Pass', '?', ''],
+    minBidIndex: 5,
+    partnerNote: 'Partner (North) opened a Strong 1NT (15–17 HCP, balanced).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 10 && hcp <= 13 && isBalanced(fmt.counts) && fmt.counts.H <= 3 && fmt.counts.S <= 3
+      );
+      return {
+        hand: h,
+        answer: '3NT',
+        hint: `Partner has at least 15 HCP and you have ${h.hcp} HCP (25+ combined!) with no 4-card major. Bid 3NT directly.`,
+        why: `Bid <strong>3NT</strong>. With <strong>10+ HCP</strong> balanced and no 4-card major, you know your side holds at least 25 combined HCP — enough for game in Notrumps.`,
+        whyNot: `Why not 2NT? That's only an invitation (8–9 HCP). With ${h.hcp} HCP you're strong enough to bid game directly. Why not Stayman? You have no 4-card major to look for.`,
+        nextStep: `Partner will Pass — 3NT is the final contract.`
+      };
+    }
+  },
+  /* ---- RESPONDING to 1NT: Pass ---- */
+  {
+    category: 'resp_1nt',
+    label: 'Responding to Strong 1NT (15–17)',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1NT', 'Pass', '?', ''],
+    minBidIndex: 5,
+    partnerNote: 'Partner (North) opened a Strong 1NT (15–17 HCP, balanced).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 0 && hcp <= 7 && fmt.counts.H <= 4 && fmt.counts.S <= 4 && fmt.counts.D <= 4 && fmt.counts.C <= 4
+      );
+      return {
+        hand: h,
+        answer: 'Pass',
+        hint: `Partner has 15–17 HCP and you have ${h.hcp} HCP with no 5-card suit. Pass.`,
+        why: `<strong>Pass</strong>. With <strong>0–7 HCP</strong> and no 5-card suit to transfer into, game is out of reach (max 24 combined HCP).`,
+        whyNot: `Why not 2♣ (Stayman)? Stayman shows 8+ HCP. With ${h.hcp} HCP you'd mislead partner. Why not 2NT? That shows 8–9 HCP — you're not there. Pass is correct.`,
+        nextStep: `The auction ends in 1NT. You'll hope to make 7+ tricks with your combined 15–24 HCP.`
+      };
+    }
+  },
+  /* ---- RESPONDING to Weak Two: Feature Ask ---- */
+  {
+    category: 'resp_weak2',
+    label: 'Responding to a Weak Two',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['2S', 'Pass', '?', ''],
+    minBidIndex: 9,
+    partnerNote: 'Partner (North) opened a Weak 2♠ (5–10 HCP, 6 Spades).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 14 && hcp <= 18 && fmt.counts.S >= 3
+      );
+      return {
+        hand: h,
+        answer: '2NT',
+        hint: `Partner has 5–10 HCP and 6 Spades. You have ${h.hcp} HCP and ${h.fmt.counts.S}-card support. Ask for a feature with 2NT.`,
+        why: `Bid <strong>2NT (Feature Ask)</strong>. With <strong>14+ HCP</strong> and Spade support, 2NT asks partner to show an outside Ace/King (maximum, 9–10) or rebid 3♠ (minimum, 5–8).`,
+        whyNot: `Why not 4♠ directly? If partner has a minimum (5–8 HCP) you might go down. 2NT invites partner to show whether they have a maximum with a useful feature. Why not Pass? With ${h.hcp} HCP and a fit you're too strong to give up on game.`,
+        nextStep: `Partner will bid 3♠ (minimum, 5–8 HCP), or show an outside Ace/King (maximum, 9–10 HCP). You then decide between 4♠ and Pass.`
+      };
+    }
+  },
+  /* ---- RESPONDING to Weak Two: pre-emptive raise ---- */
+  {
+    category: 'resp_weak2',
+    label: 'Responding to a Weak Two',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['2H', 'Pass', '?', ''],
+    minBidIndex: 8,
+    partnerNote: 'Partner (North) opened a Weak 2♥ (5–10 HCP, 6 Hearts).',
+    build: () => {
+      const h = generateHand((_, hcp, fmt) =>
+        hcp >= 4 && hcp <= 9 && fmt.counts.H >= 3 && fmt.counts.S <= 4
+      );
+      return {
+        hand: h,
+        answer: '3H',
+        hint: `You have a weak hand (${h.hcp} HCP) with ${h.fmt.counts.H}-card support. Pre-empt to 3♥.`,
+        why: `Bid <strong>3&hearts; (Pre-emptive Raise)</strong>. With 3+ card support and a weak hand, raising a Weak Two to 3-level is <strong>obstructive, not invitational</strong>.`,
+        whyNot: `Why not Pass? With a 9+ card fit, raising to 3♥ makes it harder for the opponents to find their contract. Why not 4♥? Too aggressive with only ${h.hcp} HCP — you could go down doubled.`,
+        nextStep: `The opponents may now have to bid at the 4-level or double. Partner will Pass (3♥ is not invitational).`
+      };
+    }
+  },
+  /* ---- SLAM: RKCB 1 Key Card ---- */
+  {
+    category: 'slam',
+    label: 'Slam Bidding (RKCB 1430)',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1S', 'Pass', '3S', 'Pass', '4NT', 'Pass', '?', ''],
+    minBidIndex: 20,
+    partnerNote: 'Spades are agreed trumps! Partner bid 4NT (RKCB 1430).',
+    build: () => {
+      const h = generateHand((cards, hcp, fmt) => {
+        const aces = cards.filter(c => c.rank === 'A').length;
+        const hasTrumpK = cards.some(c => c.suit === 'S' && c.rank === 'K');
+        return hcp >= 10 && hcp <= 12 && fmt.counts.S === 4 && (aces + (hasTrumpK ? 1 : 0) === 1);
+      });
+      return {
+        hand: h,
+        answer: '5C',
+        hint: `Count your Key Cards (4 Aces + ♠K). 1430: 5♣ = 1 or 4.`,
+        why: `Bid <strong>5&clubs;</strong>. In <strong>RKCB 1430</strong>, the 5 Key Cards are the 4 Aces plus the King of the agreed trump suit (♠K). You hold <strong>1 Key Card</strong>, which maps to <strong>5♣ (1 or 4)</strong>.`,
+        whyNot: `Why not 5♦? That shows 3 or 0 — wrong. Why not 5♥? That shows 2 without the trump Queen — you don't have 2. Count carefully.`,
+        nextStep: `Partner will know you have 1 (or 4) Key Cards and will bid the slam (6♠) or sign off in 5♠ depending on their own holding.`
+      };
+    }
+  },
+  /* ---- SLAM: RKCB 2 Key Cards with trump Queen ---- */
+  {
+    category: 'slam',
+    label: 'Slam Bidding (RKCB 1430)',
+    dealer: 'North',
+    vul: 'none',
+    auction: ['1H', 'Pass', '3H', 'Pass', '4NT', 'Pass', '?', ''],
+    minBidIndex: 20,
+    partnerNote: 'Hearts are agreed trumps! Partner bid 4NT (RKCB 1430).',
+    build: () => {
+      const h = generateHand((cards, hcp, fmt) => {
+        const aces = cards.filter(c => c.rank === 'A').length;
+        const hasTrumpK = cards.some(c => c.suit === 'H' && c.rank === 'K');
+        const hasTrumpQ = cards.some(c => c.suit === 'H' && c.rank === 'Q');
+        return hcp >= 10 && hcp <= 12 && fmt.counts.H === 4 && (aces + (hasTrumpK ? 1 : 0) === 2) && hasTrumpQ;
+      });
+      return {
+        hand: h,
+        answer: '5S',
+        hint: `You have 2 Key Cards (Aces + ♥K) AND ♥Q. In 1430: 5♥ = 2 without Q, 5♠ = 2 with Q.`,
+        why: `Bid <strong>5&spades;</strong>. You hold <strong>2 Key Cards</strong> plus the <strong>Queen of trumps (♥Q)</strong>. In RKCB 1430, 5♥ denies the trump Queen while <strong>5♠ confirms 2 Key Cards + the trump Queen</strong>.`,
+        whyNot: `Why not 5♥? That would deny the trump Queen — but you hold ♥Q! Why not 5♣? That shows 1 or 4 Key Cards — you have 2.`,
+        nextStep: `Partner now knows you have 2 Key Cards + the trump Queen. They will bid the small slam (6♥), or 5NT (asking for Kings) if interested in a grand slam.`
+      };
+    }
+  }
+];
+
+const ALL_BIDS = ['Pass'];
+const BID_SUITS = ['C', 'D', 'H', 'S', 'NT'];
+for (let lvl = 1; lvl <= 7; lvl++) {
+  for (const s of BID_SUITS) {
+    ALL_BIDS.push(`${lvl}${s}`);
+  }
+}
+
+let currentState = null;
+let stats = { correct: 0, total: 0, streak: 0 };
+let hcpVisible = false;
+let missedHands = [];
+let reviewMode = false;
+let reviewIndex = 0;
+let reviewQueue = [];
+let categoryStats = {};
+let lastCurrentTemplate = null;
+
+const BID_EXPLANATIONS = {
+  '1C': '1♣ shows 12–21 HCP and 3+ clubs (SAYC).',
+  '1D': '1♦ shows 12–21 HCP and 3+ diamonds (SAYC).',
+  '1H': '1♥ shows 12–21 HCP and 5+ hearts (SAYC 5-card majors).',
+  '1S': '1♠ shows 12–21 HCP and 5+ spades (SAYC 5-card majors).',
+  '1NT': '1NT shows 15–17 HCP, balanced (SAYC Strong 1NT).',
+  '2C': '2♣ shows 22+ HCP (artificial, game forcing).',
+  '2D': '2♦ shows 5–10 HCP with 6 diamonds (Weak Two).',
+  '2H': '2♥ shows 5–10 HCP with 6 hearts (Weak Two).',
+  '2S': '2♠ shows 5–10 HCP with 6 spades (Weak Two).',
+  '2NT': '2NT shows 20–21 HCP, balanced.',
+  '3C': '3♣ shows 5–9 HCP with 7+ clubs (pre-empt).',
+  '3D': '3♦ shows 5–9 HCP with 7+ diamonds (pre-empt).',
+  '3H': '3♥ shows 10–12 HCP with 3+ hearts (limit raise) or pre-empt.',
+  '3S': '3♠ shows 10–12 HCP with 3+ spades (limit raise) or pre-empt.',
+  '3NT': '3NT shows 25+ combined HCP, balanced, to play.',
+  '4H': '4♥ is to play — game in hearts.',
+  '4S': '4♠ is to play — game in spades.',
+  '4NT': '4NT is RKCB 1430 (asking for Key Cards).',
+  '5C': '5♣ shows 1 or 4 Key Cards (RKCB response).',
+  '5D': '5♦ shows 3 or 0 Key Cards (RKCB response).',
+  '5H': '5♥ shows 2 Key Cards without the trump Queen (RKCB response).',
+  '5S': '5♠ shows 2 Key Cards with the trump Queen (RKCB response).',
+  'Pass': 'Pass shows a weak hand (0–5 HCP) or no better bid.'
+};
+
+const LEARN_TRACKS = [
+  {
+    id: 'open',
+    label: 'SAYC Opening Bids',
+    intro: 'Start here. SAYC uses 5-card majors, a Strong 1NT (15–17), and 2/1 game-forcing responses. Every opening follows the same routine: count HCP, check shape, check 5-card major, apply Rule of 20 if borderline.',
+    example: {
+      title: 'Worked Example — Strong 1NT',
+      hand: ['S: A K 7 2', 'H: Q J 5', 'D: K Q 4', 'C: 9 8 6'],
+      steps: [
+        'Count HCP: A♠ (4) + K♠ (3) + Q♥ (2) + J♥ (1) + K♦ (3) + Q♦ (2) = <strong>15 HCP</strong>',
+        'Check shape: 4-3-3-3 = <strong>balanced</strong>',
+        'Length points: longest suit is 4 cards → <strong>+0</strong>',
+        'HCP + length = 15. Balanced, 15–17 → <strong>1NT</strong>'
+      ],
+      answer: 'Open <strong>1NT</strong>. SAYC uses a Strong 1NT (15–17 HCP) on balanced hands.'
+    },
+    guidedScenarioIndex: 0
+  },
+  {
+    id: 'resp_suit',
+    label: 'Responding to 1-of-a-Suit',
+    intro: 'Partner has opened a suit (5+ for majors, 3+ for minors). Your priorities: do you have a fit? Can you bid a new suit at the 1-level? Can you make a 2/1 game-forcing bid?',
+    example: {
+      title: 'Worked Example — Simple raise',
+      hand: ['S: 9 8 6', 'H: K 10 7 2', 'D: Q J 5', 'C: 8 4 3'],
+      steps: [
+        'Count HCP: K♥ (3) + Q♦ (2) + J♦ (1) = <strong>6 HCP</strong>',
+        'Partner opened 1♥ → do you have support? <strong>4 Hearts = yes (8-card fit)</strong>',
+        'With 6–10 HCP and 3+ support → <strong>simple raise</strong>',
+        'Bid <strong>2♥</strong>'
+      ],
+      answer: 'Bid <strong>2♥</strong>. With an 8-card major fit and 6–10 HCP, raise to 2♥ and let partner decide whether to go further.'
+    },
+    guidedScenarioIndex: 7
+  },
+  {
+    id: 'resp_1nt',
+    label: 'Responding to Strong 1NT',
+    intro: 'Partner has shown 15–17 balanced. Your tools: Stayman (8+ with a 4-card major), transfers (0+ with a 5-card major), and quantitative invites (8–9 HCP).',
+    example: {
+      title: 'Worked Example — Transfer',
+      hand: ['S: Q 8 7 5 4', 'H: 9 6', 'D: K 4 2', 'C: J 7 3'],
+      steps: [
+        'Count HCP: Q♠ (2) + K♦ (3) + J♣ (1) = <strong>6 HCP</strong>',
+        'Partner opened 1NT (15–17). You have a 5-card major (Spades)',
+        'Bid the suit just below Spades → <strong>2♥ (transfer)</strong>',
+        'Partner is forced to bid 2♠, then you Pass'
+      ],
+      answer: 'Bid <strong>2♥</strong> (transfer to Spades). Partner bids 2♠ and you Pass. The stronger hand becomes dummy.'
+    },
+    guidedScenarioIndex: 14
+  },
+  {
+    id: 'slam',
+    label: 'Slam Bidding (RKCB 1430)',
+    intro: 'Once a trump suit is agreed and you have slam interest, 4NT asks for Key Cards (the 4 Aces + the trump King). SAYC uses 1430 responses: 5♣ = 1 or 4, 5♦ = 3 or 0, 5♥ = 2 without trump Q, 5♠ = 2 with trump Q.',
+    example: {
+      title: 'Worked Example — 2 Key Cards with the trump Queen',
+      hand: ['S: A 8 5 2', 'H: K Q 7 3', 'D: 9 6', 'C: 10 4 2'],
+      steps: [
+        'Hearts are agreed trumps. Partner bid 4NT (RKCB 1430)',
+        'Count Key Cards: A♠ (1) + K♥ (1, trump King) = <strong>2 Key Cards</strong>',
+        'Do you hold the trump Queen? <strong>Yes, Q♥</strong>',
+        '2 Key Cards + trump Queen → <strong>5♠</strong>'
+      ],
+      answer: 'Bid <strong>5♠</strong>. 5♥ would show 2 Key Cards without the trump Queen; 5♠ confirms you have the Queen too.'
+    },
+    guidedScenarioIndex: 20
+  }
+];
+
+let countState = null;
+let countStats = { correct: 0, total: 0 };
+
+function nextCountHand() {
+  const h = generateHand(() => true);
+  if (!h) return;
+  countState = h;
+  const fmt = h.fmt;
+  document.getElementById('cd-hand').innerHTML =
+    `<span class="suit-symbol spade">&#9824;</span> ${fmt.S}<br>` +
+    `<span class="suit-symbol heart">&#9829;</span> ${fmt.H}<br>` +
+    `<span class="suit-symbol diamond">&#9830;</span> ${fmt.D}<br>` +
+    `<span class="suit-symbol club">&#9827;</span> ${fmt.C}`;
+  document.getElementById('cd-hcp').value = '';
+  document.getElementById('cd-length').value = '';
+  const fb = document.getElementById('cd-feedback');
+  fb.className = 'cd-feedback';
+  fb.innerHTML = '';
+}
+
+function checkCount() {
+  if (!countState) return;
+  const hcpGuess = parseInt(document.getElementById('cd-hcp').value, 10);
+  const lenGuess = parseInt(document.getElementById('cd-length').value, 10);
+  if (isNaN(hcpGuess) || isNaN(lenGuess)) {
+    const fb = document.getElementById('cd-feedback');
+    fb.className = 'cd-feedback bad';
+    fb.innerHTML = 'Please enter both a HCP number and a length-points number.';
+    return;
+  }
+  const actualHcp = countState.hcp;
+  const longest = Math.max(...Object.values(countState.fmt.counts));
+  const actualLen = Math.max(0, longest - 4);
+  const correct = (hcpGuess === actualHcp && lenGuess === actualLen);
+
+  countStats.total++;
+  if (correct) countStats.correct++;
+  document.getElementById('cd-score').textContent = countStats.correct;
+  document.getElementById('cd-total').textContent = countStats.total;
+
+  const fb = document.getElementById('cd-feedback');
+  if (correct) {
+    fb.className = 'cd-feedback ok';
+    fb.innerHTML = `<strong>Correct!</strong> HCP = ${actualHcp}, length points = ${actualLen} (longest suit ${longest} cards).<br>${buildHcpBreakdown(countState)}`;
+  } else {
+    fb.className = 'cd-feedback bad';
+    fb.innerHTML = `<strong>Not quite.</strong> You entered HCP ${hcpGuess}, length ${lenGuess}. Actual: HCP = ${actualHcp}, length points = ${actualLen} (longest suit ${longest} cards).<br>${buildHcpBreakdown(countState)}`;
+  }
+}
+
+let shapeState = null;
+let shapeStats = { correct: 0, total: 0 };
+let shapeAnswered = false;
+
+function nextShapeHand() {
+  const h = generateHand(() => true);
+  if (!h) return;
+  shapeState = h;
+  shapeAnswered = false;
+  const fmt = h.fmt;
+  document.getElementById('sd-hand').innerHTML =
+    `<span class="suit-symbol spade">&#9824;</span> ${fmt.S}<br>` +
+    `<span class="suit-symbol heart">&#9829;</span> ${fmt.H}<br>` +
+    `<span class="suit-symbol diamond">&#9830;</span> ${fmt.D}<br>` +
+    `<span class="suit-symbol club">&#9827;</span> ${fmt.C}`;
+  const fb = document.getElementById('sd-feedback');
+  fb.className = 'sd-feedback';
+  fb.innerHTML = '';
+
+  document.querySelectorAll('.shape-option-btn').forEach(btn => {
+    btn.disabled = false;
+    btn.classList.remove('correct', 'wrong');
+  });
+}
+
+function checkShape(guess) {
+  if (!shapeState || shapeAnswered) return;
+  shapeAnswered = true;
+  const actual = classifyShape(shapeState.fmt.counts);
+  const correct = (guess === actual);
+
+  shapeStats.total++;
+  if (correct) shapeStats.correct++;
+  document.getElementById('sd-score').textContent = shapeStats.correct;
+  document.getElementById('sd-total').textContent = shapeStats.total;
+
+  document.querySelectorAll('.shape-option-btn').forEach(btn => {
+    btn.disabled = true;
+    const text = btn.textContent.toLowerCase();
+    let btnClass;
+    if (text === 'balanced') btnClass = 'balanced';
+    else if (text === 'semi-balanced') btnClass = 'semi-balanced';
+    else btnClass = 'unbalanced';
+    if (btnClass === actual) btn.classList.add('correct');
+    else if (btnClass === guess) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('sd-feedback');
+  const shapeStr = Object.values(shapeState.fmt.counts).sort((a, b) => b - a).join('-');
+  const actualLabel = actual === 'balanced' ? 'Balanced' : actual === 'semi-balanced' ? 'Semi-Balanced' : 'Unbalanced';
+  if (correct) {
+    fb.className = 'sd-feedback ok';
+    fb.innerHTML = `<strong>Correct!</strong> Shape ${shapeStr} is <strong>${actualLabel}</strong>. ${shapeDescription(shapeState.fmt.counts)}.`;
+  } else {
+    fb.className = 'sd-feedback bad';
+    fb.innerHTML = `<strong>Not quite.</strong> Shape ${shapeStr} is <strong>${actualLabel}</strong>, not ${guess}. ${shapeDescription(shapeState.fmt.counts)}.`;
+  }
+  fb.innerHTML += `<div style="margin-top:0.5rem;">${buildShapePanel(shapeState)}</div>`;
+}
+
+function renderLearnTracks() {
+  const sel = document.getElementById('learn-track-selector');
+  sel.innerHTML = '';
+  LEARN_TRACKS.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'track-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.onclick = () => {
+      document.querySelectorAll('.track-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderLearnContent(t);
+    };
+    sel.appendChild(btn);
+  });
+  renderLearnContent(LEARN_TRACKS[0]);
+}
+
+function renderLearnContent(track) {
+  const el = document.getElementById('learn-content');
+  const ex = track.example;
+
+  let html = `<div class="card">`;
+  html += `<h2>${track.label}</h2>`;
+  html += `<p style="font-size:0.93rem;">${track.intro}</p>`;
+  html += `<div class="worked-example">`;
+  html += `<h3>${ex.title}</h3>`;
+  html += `<div class="we-hand">`;
+  ex.hand.forEach(line => { html += `${line}<br>`; });
+  html += `</div>`;
+  ex.steps.forEach((s, i) => {
+    html += `<div class="we-step"><strong>Step ${i + 1}:</strong> ${s}</div>`;
+  });
+  html += `<div class="we-answer">${ex.answer}</div>`;
+  html += `</div>`;
+  html += `<div style="margin-top:0.85rem;">`;
+  html += `<button class="action-btn primary" onclick="jumpToDrill(${ex.guidedScenarioIndex})">Try a Similar Hand in the Drill &rarr;</button>`;
+  html += `</div>`;
+  html += `</div>`;
+
+  el.innerHTML = html;
+}
+
+function jumpToDrill(scenarioIndex) {
+  switchTab('drill', document.querySelector('.tab-btn'));
+  const template = SCENARIOS[scenarioIndex];
+  if (template) {
+    loadScenario(template);
+  }
+}
+
+function loadScenario(template, fromReview) {
+  const built = template.build();
+  currentState = {
+    template,
+    built,
+    answered: false
+  };
+  lastCurrentTemplate = template;
+
+  document.getElementById('scenario-tag').textContent = `Scenario: ${template.label}`;
+  const vul = template.vul || 'none';
+  const vulLabel = { none: 'Vul: None', ns: 'Vul: N/S', ew: 'Vul: E/W', both: 'Vul: Both' }[vul];
+  document.getElementById('vulnerability-tag').innerHTML =
+    `Dealer: ${template.dealer} <span class="vul-badge vul-${vul}">${vulLabel}</span>`;
+  document.getElementById('partner-note').innerHTML = template.partnerNote;
+
+  renderAuction(template.dealer, template.auction);
+  document.getElementById('auction-gloss').innerHTML = buildAuctionGloss(template);
+
+  document.getElementById('hand-spades').textContent = built.hand.fmt.S;
+  document.getElementById('hand-hearts').textContent = built.hand.fmt.H;
+  document.getElementById('hand-diamonds').textContent = built.hand.fmt.D;
+  document.getElementById('hand-clubs').textContent = built.hand.fmt.C;
+
+  hcpVisible = false;
+  document.getElementById('hcp-toggle').textContent = 'Click to show HCP';
+
+  const hintBox = document.getElementById('hint-box');
+  hintBox.style.display = 'none';
+  hintBox.innerHTML = `<strong>Hint:</strong> ${built.hint}`;
+
+  const analysisBox = document.getElementById('analysis-box');
+  analysisBox.style.display = 'none';
+  analysisBox.className = 'analysis-box';
+
+  const workedEl = document.getElementById('hcp-worked');
+  workedEl.style.display = 'none';
+  workedEl.innerHTML = '';
+
+  const shapePanel = document.getElementById('shape-panel');
+  shapePanel.style.display = 'none';
+  shapePanel.innerHTML = '';
+
+  const guidedEl = document.getElementById('guided-steps');
+  if (template.category === 'open') {
+    guidedEl.innerHTML = buildGuidedSteps(built.hand);
+    guidedEl.style.display = 'block';
+  } else {
+    guidedEl.style.display = 'none';
+  }
+
+  const phb = document.getElementById('partner-hand-box');
+  phb.style.display = 'none';
+  phb.innerHTML = '';
+  document.getElementById('bid-explain').style.display = 'none';
+  document.getElementById('explain-feedback').style.display = 'none';
+  document.getElementById('explain-input').value = '';
+
+  renderBiddingGrid(template.minBidIndex, false, null, built.answer);
+}
+
+function buildAuctionGloss(template) {
+  const glossMap = {
+    '1H': '1♥ = 12–21 HCP, 5+ hearts (SAYC)',
+    '1S': '1♠ = 12–21 HCP, 5+ spades (SAYC)',
+    '1D': '1♦ = 12–21 HCP, 3+ diamonds (SAYC)',
+    '1C': '1♣ = 12–21 HCP, 3+ clubs (SAYC)',
+    '1NT': '1NT = 15–17 HCP, balanced (SAYC Strong)',
+    '2S': '2♠ = Weak Two: 5–10 HCP, 6 spades',
+    '2H': '2♥ = Weak Two: 5–10 HCP, 6 hearts',
+    '2D': '2♦ = Weak Two: 5–10 HCP, 6 diamonds',
+    '2C': '2♣ = 22+ HCP, game forcing (artificial)',
+    '3S': '3♠ = limit raise (10–12) or pre-empt',
+    '3H': '3♥ = limit raise (10–12) or pre-empt',
+    '4NT': '4NT = RKCB 1430 (asking for Key Cards)',
+    'Pass': 'Pass'
+  };
+  const lines = [];
+  const auction = template.auction;
+  for (let i = 0; i < auction.length; i++) {
+    const b = auction[i];
+    if (b === '?') break;
+    if (b && b !== '' && b !== '—') {
+      const g = glossMap[b] || '';
+      if (g && g !== 'Pass') lines.push(`<div class="gloss-line"><strong>${formatBidHtml(b)}</strong> — ${g}</div>`);
+    }
+  }
+  return lines.length ? lines.join('') : '';
+}
+
+function nextHand() {
+  if (reviewMode && reviewQueue.length > 0) {
+    const item = reviewQueue[reviewIndex % reviewQueue.length];
+    reviewIndex++;
+    loadScenario(item.template, true);
+    return;
+  }
+  const filter = document.getElementById('scenario-filter').value;
+  const pool = filter === 'all'
+    ? SCENARIOS
+    : SCENARIOS.filter(s => s.category === filter);
+  const template = pool[Math.floor(Math.random() * pool.length)];
+  loadScenario(template, false);
+}
+
+function renderBiddingGrid(minBidIndex, answered, chosenBid, correctBid) {
+  const grid = document.getElementById('bidding-grid');
+  grid.innerHTML = '';
+
+  for (let i = 1; i < ALL_BIDS.length; i++) {
+    const bid = ALL_BIDS[i];
+    const btn = document.createElement('button');
+    btn.className = 'bid-btn';
+    btn.innerHTML = formatBidHtml(bid);
+    btn.disabled = answered || (i <= minBidIndex);
+
+    if (answered) {
+      if (bid === correctBid) btn.classList.add('selected-correct');
+      else if (bid === chosenBid) btn.classList.add('selected-wrong');
+    } else {
+      btn.onclick = () => submitBid(bid);
+    }
+    grid.appendChild(btn);
+  }
+
+  const passBtn = document.createElement('button');
+  passBtn.className = 'bid-btn pass-btn';
+  passBtn.textContent = 'PASS';
+  passBtn.disabled = answered;
+  if (answered) {
+    if ('Pass' === correctBid) passBtn.classList.add('selected-correct');
+    else if ('Pass' === chosenBid) passBtn.classList.add('selected-wrong');
+  } else {
+    passBtn.onclick = () => submitBid('Pass');
+  }
+  grid.appendChild(passBtn);
+}
+
+function renderAuction(dealer, calls) {
+  const seatMap = { 'West': 0, 'North': 1, 'East': 2, 'South': 3 };
+  const startIdx = seatMap[dealer] ?? 3;
+  const cells = [];
+  for (let i = 0; i < startIdx; i++) cells.push('—');
+  for (const c of calls) { if (c !== '') cells.push(c); }
+  while (cells.length % 4 !== 0) cells.push('');
+
+  const tbody = document.getElementById('auction-body');
+  tbody.innerHTML = '';
+  for (let r = 0; r < cells.length; r += 4) {
+    const tr = document.createElement('tr');
+    for (let c = 0; c < 4; c++) {
+      const td = document.createElement('td');
+      const val = cells[r + c];
+      if (val === '?') {
+        td.textContent = '?';
+        td.className = 'bid-you';
+      } else {
+        td.innerHTML = formatBidHtml(val);
+      }
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+function evaluateExplanation(text) {
+  const lower = text.toLowerCase();
+  const checks = [
+    { key: 'hcp', label: 'HCP', patterns: ['hcp', 'point', 'pts', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25'] },
+    { key: 'shape', label: 'shape', patterns: ['balance', 'unbalance', 'shape', '4-3-3-3', '4-4-3-2', '5-3-3-2', '5-4-2-2', 'singleton', 'void', 'distribution'] },
+    { key: 'suit', label: '5-card major / suit', patterns: ['major', 'heart', 'spade', '5-card', 'five-card', 'fit', 'support', 'trump'] }
+  ];
+  const found = [];
+  const missing = [];
+  for (const c of checks) {
+    const hit = c.patterns.some(p => lower.includes(p));
+    if (hit) found.push(c.label); else missing.push(c.label);
+  }
+  return { found, missing };
+}
+
+function submitBid(chosenBid) {
+  if (!currentState || currentState.answered) return;
+  currentState.answered = true;
+
+  const correctBid = currentState.built.answer;
+  const isCorrect = chosenBid === correctBid;
+
+  stats.total++;
+  if (isCorrect) {
+    stats.correct++;
+    stats.streak++;
+  } else {
+    stats.streak = 0;
+    missedHands.push({ template: currentState.template, built: currentState.built });
+    updateReviewBanner();
+  }
+
+  const cat = currentState.template.category;
+  if (!categoryStats[cat]) categoryStats[cat] = { correct: 0, total: 0 };
+  categoryStats[cat].total++;
+  if (isCorrect) categoryStats[cat].correct++;
+  renderProgressBars();
+
+  document.getElementById('score-correct').textContent = stats.correct;
+  document.getElementById('score-total').textContent = stats.total;
+  document.getElementById('score-streak').textContent = stats.streak;
+
+  hcpVisible = true;
+  document.getElementById('hcp-toggle').textContent = `${currentState.built.hand.hcp} HCP`;
+
+  const workedEl = document.getElementById('hcp-worked');
+  workedEl.innerHTML = buildHcpBreakdown(currentState.built.hand);
+  workedEl.style.display = 'block';
+
+  const shapePanel = document.getElementById('shape-panel');
+  shapePanel.innerHTML = buildShapePanel(currentState.built.hand);
+  shapePanel.style.display = 'block';
+
+  renderBiddingGrid(currentState.template.minBidIndex, true, chosenBid, correctBid);
+
+  const analysisBox = document.getElementById('analysis-box');
+  const titleEl = document.getElementById('analysis-title');
+  const textEl = document.getElementById('analysis-text');
+
+  analysisBox.style.display = 'block';
+  if (isCorrect) {
+    analysisBox.className = 'analysis-box correct';
+    titleEl.innerHTML = `Spot On! The correct bid is ${formatBidHtml(correctBid)}.`;
+  } else {
+    analysisBox.className = 'analysis-box incorrect';
+    titleEl.innerHTML = `You bid ${formatBidHtml(chosenBid)} — Recommended SAYC bid is ${formatBidHtml(correctBid)}.`;
+  }
+
+  const bidExplain = document.getElementById('bid-explain');
+  const meaning = BID_EXPLANATIONS[chosenBid];
+  if (!isCorrect && meaning) {
+    bidExplain.innerHTML = `<strong>What ${formatBidHtml(chosenBid)} would have shown:</strong> ${meaning}`;
+    bidExplain.style.display = 'block';
+  } else {
+    bidExplain.style.display = 'none';
+  }
+
+  const explainVal = document.getElementById('explain-input').value.trim();
+  const ef = document.getElementById('explain-feedback');
+  if (explainVal) {
+    const evalRes = evaluateExplanation(explainVal);
+    let html = '';
+    if (evalRes.found.length > 0) {
+      html += `<div><strong>Keywords found:</strong> ${evalRes.found.map(f => `<span class="ef-tag found">${f}</span>`).join(' ')}</div>`;
+    }
+    if (evalRes.missing.length > 0) {
+      html += `<div><strong>Consider mentioning:</strong> ${evalRes.missing.map(m => `<span class="ef-tag missed">${m}</span>`).join(' ')}</div>`;
+    }
+    if (evalRes.found.length > 0 && evalRes.missing.length === 0) {
+      html += `<div style="margin-top:0.25rem;">Good reasoning — you covered the key factors.</div>`;
+    }
+    ef.innerHTML = html;
+    ef.className = 'explain-feedback ' + (evalRes.found.length > 0 ? 'good' : 'missing');
+    ef.style.display = 'block';
+  } else {
+    ef.style.display = 'none';
+  }
+
+  textEl.innerHTML = `
+    <p style="margin:0 0 0.5rem 0;"><strong>Hand Summary:</strong> ${currentState.built.hand.hcp} HCP &nbsp;|&nbsp; Shape: ${Object.values(currentState.built.hand.fmt.counts).join('-')}</p>
+    <p style="margin:0;">${currentState.built.why}</p>
+  `;
+
+  const whyNotBox = document.getElementById('why-not-box');
+  if (currentState.built.whyNot) {
+    whyNotBox.innerHTML = `<strong>Why not the tempting alternative?</strong> ${currentState.built.whyNot}`;
+    whyNotBox.style.display = 'block';
+  } else {
+    whyNotBox.style.display = 'none';
+  }
+
+  const nextBox = document.getElementById('next-step-box');
+  if (currentState.built.nextStep) {
+    nextBox.innerHTML = `<strong>What happens next?</strong> ${currentState.built.nextStep}`;
+    nextBox.style.display = 'block';
+  } else {
+    nextBox.style.display = 'none';
+  }
+
+  showPartnerHand(currentState);
+}
+
+function showPartnerHand(state) {
+  const box = document.getElementById('partner-hand-box');
+  const template = state.template;
+  const built = state.built;
+
+  let partnerHand = null;
+  try {
+    partnerHand = generatePartnerHand(template, built);
+  } catch (e) { partnerHand = null; }
+
+  if (!partnerHand) {
+    box.style.display = 'none';
+    return;
+  }
+
+  const fmt = partnerHand.fmt;
+  const notes = {
+    open: 'A plausible partner hand that would respond to your opening.',
+    resp_suit: 'A plausible partner hand that would open the shown suit.',
+    resp_1nt: 'A plausible partner hand that would open 1NT (15–17 balanced).',
+    resp_weak2: 'A plausible partner hand that would open a Weak Two.',
+    slam: 'A plausible partner hand that would have bid the shown auction so far.'
+  };
+  const note = notes[template.category] || 'A plausible partner hand consistent with the auction.';
+
+  box.innerHTML = `
+    <strong>Partner might hold (example):</strong>
+    <div class="ph-hand">
+      <span class="suit-symbol spade">&#9824;</span> ${fmt.S}<br>
+      <span class="suit-symbol heart">&#9829;</span> ${fmt.H}<br>
+      <span class="suit-symbol diamond">&#9830;</span> ${fmt.D}<br>
+      <span class="suit-symbol club">&#9827;</span> ${fmt.C}
+    </div>
+    <div class="ph-note">${note} Your hand has ${built.hand.hcp} HCP, so combined you have roughly ${built.hand.hcp + partnerHand.hcp} HCP.</div>
+  `;
+  box.style.display = 'block';
+}
+
+function generatePartnerHand(template, built) {
+  const cat = template.category;
+  if (cat === 'open') {
+    return generateHand((_, hcp, fmt) => hcp >= 6 && hcp <= 14 && isBalanced(fmt.counts));
+  }
+  if (cat === 'resp_suit') {
+    const suit = template.auction[0].replace('1', '').replace('NT', '');
+    const suitMap = { 'H': 'H', 'S': 'S', 'D': 'D', 'C': 'C' };
+    const targetSuit = suitMap[suit] || 'H';
+    const minLen = (targetSuit === 'H' || targetSuit === 'S') ? 5 : 3;
+    return generateHand((_, hcp, fmt) => hcp >= 12 && hcp <= 21 && fmt.counts[targetSuit] >= minLen);
+  }
+  if (cat === 'resp_1nt') {
+    return generateHand((_, hcp, fmt) => hcp >= 15 && hcp <= 17 && isBalanced(fmt.counts));
+  }
+  if (cat === 'resp_weak2') {
+    const suit = template.auction[0].replace('2', '');
+    return generateHand((_, hcp, fmt) => hcp >= 5 && hcp <= 10 && fmt.counts[suit] === 6);
+  }
+  if (cat === 'slam') {
+    const suit = template.auction[0].replace('1', '');
+    return generateHand((_, hcp, fmt) => hcp >= 14 && hcp <= 20 && fmt.counts[suit] >= 4);
+  }
+  return generateHand((_, hcp) => hcp >= 10 && hcp <= 14);
+}
+
+function retryCurrentHand() {
+  if (!currentState || !currentState.template) return;
+  loadScenario(currentState.template);
+}
+
+function revealAnswer() {
+  if (!currentState || currentState.answered) return;
+  submitBid('Gave Up');
+}
+
+function toggleHint() {
+  const box = document.getElementById('hint-box');
+  box.style.display = box.style.display === 'block' ? 'none' : 'block';
+}
+
+function toggleHcp() {
+  if (!currentState) return;
+  hcpVisible = !hcpVisible;
+  document.getElementById('hcp-toggle').textContent = hcpVisible
+    ? `${currentState.built.hand.hcp} HCP`
+    : 'Click to show HCP';
+
+  const workedEl = document.getElementById('hcp-worked');
+  if (hcpVisible) {
+    workedEl.innerHTML = buildHcpBreakdown(currentState.built.hand);
+    workedEl.style.display = 'block';
+  } else {
+    workedEl.style.display = 'none';
+  }
+
+  const shapePanel = document.getElementById('shape-panel');
+  if (hcpVisible) {
+    shapePanel.innerHTML = buildShapePanel(currentState.built.hand);
+    shapePanel.style.display = 'block';
+  } else {
+    shapePanel.style.display = 'none';
+  }
+}
+
+function renderProgressBars() {
+  const el = document.getElementById('progress-bars');
+  if (!el) return;
+  const cats = {
+    open: 'Opening',
+    resp_suit: 'Responding to suit',
+    resp_1nt: 'Responding to 1NT',
+    resp_weak2: 'Responding to Weak Two',
+    slam: 'Slam'
+  };
+  let html = '';
+  for (const key of Object.keys(cats)) {
+    const s = categoryStats[key] || { correct: 0, total: 0 };
+    const pct = s.total === 0 ? 0 : Math.round((s.correct / s.total) * 100);
+    let cls = 'low';
+    if (pct >= 70) cls = 'high';
+    else if (pct >= 40) cls = 'mid';
+    html += `<div class="progress-row">
+      <span class="pr-label">${cats[key]}</span>
+      <div class="pr-bar"><div class="pr-fill ${cls}" style="width:${pct}%"></div></div>
+      <span class="pr-score">${s.correct}/${s.total}</span>
+    </div>`;
+  }
+  el.innerHTML = html;
+
+  const totalEl = document.getElementById('progress-total');
+  const overallPct = stats.total === 0 ? 0 : Math.round((stats.correct / stats.total) * 100);
+  totalEl.textContent = `Overall: ${stats.correct}/${stats.total} (${overallPct}%)`;
+}
+
+let spotState = null;
+let spotStats = { correct: 0, total: 0 };
+
+function nextSpotHand() {
+  const template = SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)];
+  const built = template.build();
+  if (!built) return;
+
+  const correctBid = built.answer;
+  let shownBid, isCorrect;
+  if (Math.random() < 0.5) {
+    shownBid = correctBid;
+    isCorrect = true;
+  } else {
+    const wrongs = pickWrongBids(correctBid);
+    shownBid = wrongs[Math.floor(Math.random() * wrongs.length)];
+    isCorrect = false;
+  }
+
+  spotState = { template, built, shownBid, isCorrect, answered: false };
+
+  const fmt = built.hand.fmt;
+  document.getElementById('sm-hand').innerHTML =
+    `<span class="suit-symbol spade">&#9824;</span> ${fmt.S}<br>` +
+    `<span class="suit-symbol heart">&#9829;</span> ${fmt.H}<br>` +
+    `<span class="suit-symbol diamond">&#9830;</span> ${fmt.D}<br>` +
+    `<span class="suit-symbol club">&#9827;</span> ${fmt.C}`;
+
+  document.getElementById('sm-bid').innerHTML =
+    `Scenario: ${template.label}<br>Proposed bid: <strong>${formatBidHtml(shownBid)}</strong>`;
+
+  const opts = document.getElementById('sm-options');
+  opts.innerHTML = '';
+  const yes = document.createElement('button');
+  yes.className = 'spot-option-btn';
+  yes.textContent = '✓ Correct bid';
+  yes.onclick = () => checkSpot(true);
+  opts.appendChild(yes);
+  const no = document.createElement('button');
+  no.className = 'spot-option-btn';
+  no.textContent = '✗ Not correct — ' + formatBidHtml(correctBid) + ' is better';
+  no.onclick = () => checkSpot(false);
+  opts.appendChild(no);
+
+  document.getElementById('sm-feedback').style.display = 'none';
+  document.getElementById('sm-feedback').className = 'sm-feedback';
+}
+
+function pickWrongBids(correct) {
+  const pool = [];
+  if (correct !== 'Pass') pool.push('Pass');
+  if (correct !== '1NT') pool.push('1NT');
+  if (correct !== '1S') pool.push('1S');
+  if (correct !== '1H') pool.push('1H');
+  if (correct !== '2H') pool.push('2H');
+  if (correct !== '2S') pool.push('2S');
+  if (correct !== '3H') pool.push('3H');
+  if (correct !== '3S') pool.push('3S');
+  if (correct !== '3NT') pool.push('3NT');
+  if (correct !== '4H') pool.push('4H');
+  if (correct !== '4S') pool.push('4S');
+  if (correct !== '2C') pool.push('2C');
+  if (correct !== '2NT') pool.push('2NT');
+  const filtered = pool.filter(b => b !== correct);
+  return filtered.slice(0, 4);
+}
+
+function checkSpot(userThinksCorrect) {
+  if (!spotState || spotState.answered) return;
+  spotState.answered = true;
+
+  const actualIsCorrect = spotState.isCorrect;
+  const userRight = (userThinksCorrect === actualIsCorrect);
+
+  spotStats.total++;
+  if (userRight) spotStats.correct++;
+  document.getElementById('sm-score').textContent = spotStats.correct;
+  document.getElementById('sm-total').textContent = spotStats.total;
+
+  document.querySelectorAll('.spot-option-btn').forEach(btn => btn.disabled = true);
+
+  const fb = document.getElementById('sm-feedback');
+  const correctBid = spotState.built.answer;
+  const shownBid = spotState.shownBid;
+
+  if (userRight) {
+    fb.className = 'sm-feedback ok';
+    if (actualIsCorrect) {
+      fb.innerHTML = `<strong>Correct!</strong> <strong>${formatBidHtml(shownBid)}</strong> is indeed the right bid. ${spotState.built.why}`;
+    } else {
+      fb.innerHTML = `<strong>Correct!</strong> <strong>${formatBidHtml(shownBid)}</strong> is NOT the best bid. The right bid is <strong>${formatBidHtml(correctBid)}</strong>. ${spotState.built.why}`;
+    }
+  } else {
+    fb.className = 'sm-feedback bad';
+    if (actualIsCorrect) {
+      fb.innerHTML = `<strong>Not quite.</strong> <strong>${formatBidHtml(shownBid)}</strong> IS the right bid. ${spotState.built.why}`;
+    } else {
+      fb.innerHTML = `<strong>Not quite.</strong> <strong>${formatBidHtml(shownBid)}</strong> is NOT the best bid. The right bid is <strong>${formatBidHtml(correctBid)}</strong>. ${spotState.built.why}`;
+    }
+  }
+}
+
+const GLOSSARY_TERMS = [
+  { term: 'SAYC', def: 'Standard American Yellow Card — a popular 5-card major, Strong 1NT (15–17) bidding system.' },
+  { term: 'HCP', def: 'High Card Points: A=4, K=3, Q=2, J=1.' },
+  { term: 'Length points', def: '+1 for a 5-card suit, +2 for 6, +3 for 7. Count only your longest suit.' },
+  { term: 'Distribution points', def: 'Void=3, singleton=2, doubleton=1. Used when supporting partner\'s suit or planning dummy play.' },
+  { term: 'Balanced shape', def: '4-3-3-3, 4-4-3-2, or 5-3-3-2. Qualifies for a 1NT opening.' },
+  { term: '5-card major', def: 'SAYC requires 5+ cards to open 1♥ or 1♠. With a 4-card major and no 5-card major, open a minor or 1NT.' },
+  { term: 'Strong 1NT', def: 'SAYC 1NT opening showing 15–17 HCP, balanced.' },
+  { term: '2/1 game forcing', def: 'A 2-level new suit response to a 1-level opening (e.g. 1♥–2♣) is game forcing in SAYC.' },
+  { term: 'Jacoby 2NT', def: '1M–2NT response: 13+ HCP, 4+ trump support, game forcing. Shows slam interest.' },
+  { term: 'Weak jump shift', def: 'A jump bid in a new suit at the 2-level or 3-level (e.g. 1♣–2♥) showing a weak hand (0–6 HCP) with a long suit.' },
+  { term: 'Stayman', def: '2♣ response to 1NT asking partner if they have a 4-card major.' },
+  { term: 'Jacoby Transfer', def: '2♦/2♥ response to 1NT asking partner to bid the next suit up. Shows a 5+ card major.' },
+  { term: 'Limit raise', def: 'A jump raise (e.g. 1♥–3♥) showing 10–12 HCP and 3+ trumps. Invitational.' },
+  { term: 'Feature Ask', def: '2NT response to a Weak Two asking partner to show an outside Ace/King (with a maximum) or rebid their suit (with a minimum).' },
+  { term: 'RKCB 1430', def: 'Roman Key Card Blackwood: 4NT asks for Key Cards (4 Aces + trump King). 5♣ = 1 or 4, 5♦ = 3 or 0, 5♥ = 2 without trump Queen, 5♠ = 2 with trump Queen.' },
+  { term: 'Law of Total Tricks', def: 'A guideline: your side can safely bid to a level equal to its combined trump length.' },
+  { term: 'Pre-empt', def: 'A high-level opening (e.g. 3♥) showing a long suit and a weak hand, designed to obstruct opponents.' },
+  { term: 'Rule of 20', def: 'Add HCP to the length of your two longest suits. If ≥ 20, open even with 11 HCP.' },
+  { term: 'Weak Two', def: '2♦/2♥/2♠ opening showing 5–10 HCP and a good 6-card suit.' },
+  { term: 'Vulnerability', def: 'Whether your side is "vulnerable" (higher bonuses, higher penalties). Shown as None / N-S / E-W / Both.' }
+];
+
+function renderGlossary() {
+  const list = document.getElementById('glossary-list');
+  if (!list) return;
+  list.innerHTML = GLOSSARY_TERMS.map(g =>
+    `<div class="glossary-item">
+      <div class="gi-term">${g.term}</div>
+      <div class="gi-def">${g.def}</div>
+    </div>`
+  ).join('');
+}
+
+function updateReviewBanner() {
+  const banner = document.getElementById('review-banner');
+  const countEl = document.getElementById('review-count');
+  countEl.textContent = missedHands.length;
+  banner.classList.toggle('show', missedHands.length > 0);
+}
+
+function startReview() {
+  if (missedHands.length === 0) return;
+  reviewMode = true;
+  reviewQueue = missedHands.slice();
+  reviewIndex = 0;
+  document.getElementById('scenario-tag').textContent = 'Review Mode';
+  loadScenario(reviewQueue[0].template, true);
+}
+
+function clearMissed() {
+  missedHands = [];
+  reviewMode = false;
+  updateReviewBanner();
+}
+
+function switchTab(tabName, btnEl) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  else {
+    const match = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabName));
+    if (match) match.classList.add('active');
+  }
+
+  document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(`${tabName}-view`).classList.add('active');
+
+  if (tabName === 'learn') {
+    renderLearnTracks();
+  }
+  if (tabName === 'count' && !countState) {
+    nextCountHand();
+  }
+  if (tabName === 'shape' && !shapeState) {
+    nextShapeHand();
+  }
+  if (tabName === 'glossary') {
+    renderGlossary();
+  }
+  if (tabName === 'howto') {
+  // nothing to render — static content
+}
+}
+
+let keyBuffer = '';
+let keyTimer = null;
+
+document.addEventListener('keydown', (e) => {
+  const drillActive = document.getElementById('drill-view').classList.contains('active');
+  if (!drillActive) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+  const key = e.key.toUpperCase();
+  if (keyTimer) clearTimeout(keyTimer);
+  keyTimer = setTimeout(() => { keyBuffer = ''; }, 900);
+
+  if (key === 'N') { nextHand(); return; }
+  if (key === 'P') { keyBuffer = ''; submitBid('Pass'); return; }
+  if (key >= '1' && key <= '7') { keyBuffer = key; return; }
+
+  if (keyBuffer && ['C', 'D', 'H', 'S', 'N'].includes(key)) {
+    let bid;
+    if (key === 'N') bid = `${keyBuffer}NT`;
+    else bid = `${keyBuffer}${key}`;
+    keyBuffer = '';
+    if (ALL_BIDS.includes(bid)) submitBid(bid);
+    return;
+  }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  nextHand();
+  updateReviewBanner();
+  renderProgressBars();
+  renderGlossary();
+  nextSpotHand();
+});
+</script>
+</body>
+</html>
