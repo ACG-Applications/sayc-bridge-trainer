@@ -2153,9 +2153,16 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch((err) => {
-      console.log('Service worker registration failed:', err);
-    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then((registration) => {
+        // Explicitly check for a newer worker on every load. This also lets a
+        // page recover immediately if an older worker was bypassed after an
+        // update or redirect problem.
+        registration.update().catch(() => {});
+      })
+      .catch((err) => {
+        console.log('Service worker registration failed:', err);
+      });
   });
 }
 

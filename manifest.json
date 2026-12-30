@@ -2,7 +2,7 @@
   "name": "SAYC Bridge Trainer",
   "short_name": "SAYC Trainer",
   "description": "SAYC bridge bidding trainer and cheat sheet",
-  "start_url": "./indexV.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
